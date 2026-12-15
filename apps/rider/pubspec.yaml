@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  tamale_ui:
+    path: ../../packages/tamale_ui
   supabase_flutter: ^2.6.0
   flutter_riverpod: ^2.5.1
   google_fonts: ^6.2.1

@@ -1,4 +1,4 @@
-package com.example.customer
+package gh.tamaledelivery.rider
 
 import io.flutter.embedding.android.FlutterActivity
 

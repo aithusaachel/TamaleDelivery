@@ -1,0 +1,12 @@
+name: tamale_ui
+description: Tamale Delivery design system for Flutter (tokens, theme, core widgets), shared by the rider and customer apps.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  google_fonts: ^6.2.1
