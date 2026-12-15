@@ -59,7 +59,45 @@ $$('.h2, .mega, .h1').forEach((h) => {
   let n = 0;
   h.innerHTML = lines.map((line) => line.trim().split(/\s+/).map((w) => `<span class="m"><span style="--i:${n++}">${w}</span></span>`).join(' ')).join('<br>');
   h.classList.add('masked');
+  if (h.classList.contains('h1')) {
+    let k = 0;
+    $$('.m > span', h).forEach((w) => { w.innerHTML = [...w.textContent].map((ch) => `<span class="c" style="--i:${k++}">${ch}</span>`).join(''); });
+  }
 });
+
+/* text that rolls up on hover: nav links and buttons */
+$$('.nav-links a, .btn').forEach((a) => {
+  if (a.children.length) return;
+  const t = a.textContent.trim();
+  a.innerHTML = `<span class="roll"><span data-t="${t}">${t}</span></span>`;
+});
+
+/* nav: a pill glides to the link you point at; the bar steps aside while you read and returns when you scroll up */
+const nav = $('.nav'), ind = $('.nav-ind');
+$$('.nav-links a').forEach((a) => a.addEventListener('pointerenter', () => {
+  ind.style.width = `${a.offsetWidth}px`; ind.style.transform = `translateX(${a.offsetLeft}px)`; ind.style.opacity = '1';
+}));
+$('.nav-links')?.addEventListener('pointerleave', () => { ind.style.opacity = '0'; });
+setTimeout(() => document.documentElement.classList.add('settled'), 2400);
+let lastY = 0;
+function navOnScroll(y) {
+  nav.classList.toggle('lifted', y > 30);
+  if (Math.abs(y - lastY) > 6) { nav.classList.toggle('away', y > lastY && y > innerHeight * 0.6); lastY = y; }
+}
+
+/* hero floats follow the pointer, each at its own depth */
+const floats = $$('.fl');
+let mx = 0, my = 0, tmx = 0, tmy = 0;
+if (!calm) addEventListener('pointermove', (e) => { tmx = e.clientX / innerWidth - 0.5; tmy = e.clientY / innerHeight - 0.5; }, { passive: true });
+let heroP = 0;
+(function drift() {
+  mx += (tmx - mx) * 0.07; my += (tmy - my) * 0.07;
+  if (wide.matches) floats.forEach((f) => {
+    const d = Number(f.dataset.depth) || 1;
+    f.style.translate = `${mx * d * 34}px ${my * d * 26 - heroP * d * innerHeight * 0.55}px`;
+  });
+  requestAnimationFrame(drift);
+})();
 const style = document.createElement('style');
 style.textContent = `
 .masked .m { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em .12em; margin: 0 -.04em -.12em; }
@@ -85,6 +123,7 @@ $$('.up, .masked:not(.h1), .foot').forEach((el) => io.observe(el));
 /* live apps load when the reader gets close */
 const tryIO = new IntersectionObserver((es) => {
   if (!es.some((e) => e.isIntersecting)) return;
+  if (matchMedia('(max-width: 900px), (hover: none)').matches) { tryIO.disconnect(); return; }
   $$('iframe[data-src]').forEach((f) => { f.src = f.dataset.src; f.removeAttribute('data-src'); });
   tryIO.disconnect();
 }, { rootMargin: '600px 0px' });
@@ -112,6 +151,7 @@ function reset() {
 
 function frame() {
   const vh = innerHeight, vw = innerWidth;
+  navOnScroll(scrollY);
 
   if (read) {
     const r = read.getBoundingClientRect();
@@ -140,6 +180,8 @@ function frame() {
   /* hero */
   if (hero && hero.getBoundingClientRect().bottom > 0) {
     const p = pinned(hero);
+    heroP = p;
+    floats.forEach((f) => f.style.setProperty('--fo', String(1 - range(p, 0.2, 0.5))));
     const tuck = easeOut(range(p, 0, 0.18));
     hero.style.setProperty('--inset', `${tuck * 12}px`);
     hero.style.setProperty('--rt', `${tuck * 44}px`);

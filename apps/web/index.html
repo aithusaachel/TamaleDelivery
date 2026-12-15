@@ -17,7 +17,7 @@
 <header class="nav-wrap">
   <nav class="nav" aria-label="Main">
     <a class="brand" href="#top"><span class="brand-mark" data-mascot="idle" data-size="26"></span>Tamale Delivery</a>
-    <div class="nav-links"><a href="#how">How it works</a><a href="#riders">Riders</a><a href="#faq">FAQ</a></div>
+    <div class="nav-links"><span class="nav-ind" aria-hidden="true"></span><a href="#how">How it works</a><a href="#riders">Riders</a><a href="#faq">FAQ</a></div>
     <a class="btn btn-ink btn-sm" href="/customer/">Send a parcel</a>
   </nav>
 </header>
@@ -26,6 +26,13 @@
 
   <section class="hero">
    <div class="hero-stage">
+    <div class="floats" aria-hidden="true">
+      <div class="fl fl1" data-depth="1.4"><span class="fl-av">KA</span><div><b>Kofi is 6 min away</b><small>Motorbike · GN 4821-22</small></div></div>
+      <div class="fl fl2" data-depth="0.8"><small>Pay the rider</small><b class="fl-big">GH₵ 21.00</b><small>Cash on delivery</small></div>
+      <div class="fl fl3" data-depth="1.1"><span class="fl-ok"></span><div><b>Delivered to Ama</b><small>Handover code matched</small></div></div>
+      <div class="fl fl4" data-depth="0.6"><small>Code</small><b class="fl-code">4 2 7 1</b></div>
+      <div class="fl fl5 fl-pin" data-depth="1.8"></div>
+    </div>
     <div class="hero-copy">
       <div class="hero-icon" data-mascot="idle" data-size="64" aria-hidden="true"></div>
       <p class="kicker">Motorbike couriers in Tamale</p>
@@ -129,8 +136,8 @@
       <p class="lead">This is the real preview. Sign in as Amina (024 412 3456) to send, and as Kofi to ride. Codes show on screen.</p>
     </div>
     <div class="phones">
-      <figure class="live"><div class="device"><iframe data-src="/customer/" title="Customer app" allow="geolocation; camera"></iframe></div><figcaption>Customer · <a href="/customer/" target="_blank" rel="noopener">open full screen</a></figcaption></figure>
-      <figure class="live"><div class="device dark-device"><iframe data-src="/rider/" title="Rider app" allow="geolocation; camera"></iframe></div><figcaption>Rider · <a href="/rider/" target="_blank" rel="noopener">open full screen</a></figcaption></figure>
+      <figure class="live"><div class="device"><iframe data-src="/customer/" title="Customer app" allow="geolocation; camera"></iframe><a class="cover" href="/customer/"><img src="/img/customer-home.webp" alt="" loading="lazy"><span>Tap to open the customer app</span></a></div><figcaption>Customer · <a href="/customer/" target="_blank" rel="noopener">open full screen</a></figcaption></figure>
+      <figure class="live"><div class="device dark-device"><iframe data-src="/rider/" title="Rider app" allow="geolocation; camera"></iframe><a class="cover" href="/rider/"><img src="/img/rider-welcome.webp" alt="" loading="lazy"><span>Tap to open the rider app</span></a></div><figcaption>Rider · <a href="/rider/" target="_blank" rel="noopener">open full screen</a></figcaption></figure>
     </div>
   </section>
 
