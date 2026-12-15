@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "scripts": {
-    "assets": "node ../../scripts/admin-assets.mjs",
+    "assets": "node -e \"require('fs').existsSync('../../scripts/admin-assets.mjs')?require('child_process').execSync('node ../../scripts/admin-assets.mjs',{stdio:'inherit'}):console.log('assets: using bundled public/')\"",
     "predev": "npm run assets",
     "dev": "next dev -p 3100",
     "prebuild": "npm run assets",
