@@ -17,14 +17,17 @@
 <header class="nav-wrap">
   <nav class="nav" aria-label="Main">
     <a class="brand" href="#top"><span class="brand-mark" data-mascot="idle" data-size="26"></span>Tamale Delivery</a>
-    <div class="nav-links"><span class="nav-ind" aria-hidden="true"></span><a href="#how">How it works</a><a href="#riders">Riders</a><a href="#faq">FAQ</a></div>
-    <a class="btn btn-ink btn-sm" href="/customer/">Send a parcel</a>
+    <div class="nav-mid">
+      <div class="nav-links"><span class="nav-ind" aria-hidden="true"></span><a href="#how" data-cursor>How it works</a><a href="#riders" data-cursor>Riders</a><a href="#faq" data-cursor>FAQ</a></div>
+      <div class="nav-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <a class="btn btn-ink btn-sm nav-cta" href="/customer/" data-cursor>Send a parcel</a>
   </nav>
 </header>
 
 <main id="top">
 
-  <section class="hero">
+  <section class="hero" data-nav="links">
    <div class="hero-stage">
     <div class="floats" aria-hidden="true">
       <div class="fl fl1" data-depth="1.4"><span class="fl-av">KA</span><div><b>Kofi is 6 min away</b><small>Motorbike · GN 4821-22</small></div></div>
@@ -39,8 +42,8 @@
       <h1 class="h1">Send anything,<br>anywhere in Tamale.</h1>
       <p class="hero-sub">We carry your <span class="swap" aria-live="polite"><span class="swap-in">lunch</span></span> across town in minutes.</p>
       <div class="hero-ctas">
-        <a class="btn btn-ink" href="/customer/">Send a parcel</a>
-        <a class="btn btn-line" href="/rider/">Ride with us</a>
+        <a class="btn btn-ink" href="/customer/" data-cursor>Send a parcel</a>
+        <a class="btn btn-line" href="/rider/" data-cursor>Ride with us</a>
       </div>
     </div>
     <div class="hero-phones" aria-hidden="true">
@@ -50,16 +53,16 @@
    </div>
   </section>
 
-  <section class="areas">
+  <section class="areas" data-nav="compact">
     <p>Riding today across</p>
     <ul><li>Choggu</li><li>Kalpohin</li><li>Lamashegu</li><li>Vittin</li><li>Sagnarigu</li><li>Kukuo</li></ul>
   </section>
 
-  <section class="statement">
+  <section class="statement" data-nav="compact">
     <p class="read" data-read>Tamale doesn't run on street numbers. It runs on landmarks, motorbikes and cash. So that's how we built it. Say "behind the blue water tank", watch your rider come, and pay at the door.</p>
   </section>
 
-  <section class="how" id="how">
+  <section class="how" id="how" data-nav="dots">
    <div class="how-stage">
     <div class="head">
       <div><p class="kicker">How it works</p>
@@ -110,13 +113,13 @@
    </div>
   </section>
 
-  <section class="panel dark riders" id="riders">
+  <section class="panel dark riders" id="riders" data-nav="links" data-cta="rider">
    <div class="riders-stage">
     <div class="riders-copy">
       <p class="kicker">For riders</p>
       <h2 class="mega">Your bike.<br>Your hours.<br>Your money.</h2>
       <p class="lead">Take jobs near you, collect your fare in cash on the spot, and go home when you want. Apply from your phone in about fifteen minutes.</p>
-      <a class="btn btn-saffron" href="/rider/">Apply to ride</a>
+      <a class="btn btn-saffron" href="/rider/" data-cursor>Apply to ride</a>
     </div>
     <div class="fly" aria-hidden="true">
       <div class="f f1 device dark-device"><img src="/img/rider-welcome.webp" alt="" width="457" height="806" loading="lazy"></div>
@@ -129,7 +132,7 @@
    </div>
   </section>
 
-  <section class="try" id="try">
+  <section class="try" id="try" data-nav="links">
     <div class="head center">
       <p class="kicker">Try it</p>
       <h2 class="h2">Book on one phone.<br>Ride on the other.</h2>
@@ -141,23 +144,23 @@
     </div>
   </section>
 
-  <section class="panel dark faq" id="faq">
+  <section class="panel dark faq" id="faq" data-nav="links">
     <div class="head center">
       <h2 class="h2">Questions, answered.</h2>
       <p class="lead">Everything you'd ask before your first delivery.</p>
     </div>
     <div class="qs">
-      <details><summary>How much does a delivery cost?</summary><p>From GH₵ 12 on a motorbike. You see the exact price before you book. It depends on the road distance and the size of the parcel.</p></details>
-      <details><summary>How do I pay?</summary><p>In cash, to the rider. Either the sender pays at pickup or the receiver pays at the door. You choose when you book.</p></details>
-      <details><summary>What is the handover code?</summary><p>Four digits we send to the receiver. They give it to the rider only when the parcel is in their hands, so it can't end up with the wrong person.</p></details>
-      <details><summary>What can I send?</summary><p>Food, documents, clothes, phones, groceries, and bigger things on a moto king. We don't carry cash or anything illegal.</p></details>
-      <details><summary>Where do you deliver?</summary><p>Across Tamale, Sagnarigu and Kanvili to start, with more areas as we add riders.</p></details>
-      <details><summary>Can I order right now?</summary><p>Not yet. This is a preview of the apps. Real orders open soon.</p></details>
+      <details><summary data-cursor>How much does a delivery cost?</summary><p>From GH₵ 12 on a motorbike. You see the exact price before you book. It depends on the road distance and the size of the parcel.</p></details>
+      <details><summary data-cursor>How do I pay?</summary><p>In cash, to the rider. Either the sender pays at pickup or the receiver pays at the door. You choose when you book.</p></details>
+      <details><summary data-cursor>What is the handover code?</summary><p>Four digits we send to the receiver. They give it to the rider only when the parcel is in their hands, so it can't end up with the wrong person.</p></details>
+      <details><summary data-cursor>What can I send?</summary><p>Food, documents, clothes, phones, groceries, and bigger things on a moto king. We don't carry cash or anything illegal.</p></details>
+      <details><summary data-cursor>Where do you deliver?</summary><p>Across Tamale, Sagnarigu and Kanvili to start, with more areas as we add riders.</p></details>
+      <details><summary data-cursor>Can I order right now?</summary><p>Not yet. This is a preview of the apps. Real orders open soon.</p></details>
     </div>
   </section>
 </main>
 
-<footer class="foot">
+<footer class="foot" data-nav="compact">
   <div class="foot-brand">
     <a class="brand" href="#top"><span class="brand-mark" data-mascot="idle" data-size="26"></span>Tamale Delivery</a>
     <p>Send anything,<br><span>anywhere in Tamale.</span></p>

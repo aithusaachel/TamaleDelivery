@@ -80,9 +80,32 @@ $$('.nav-links a').forEach((a) => a.addEventListener('pointerenter', () => {
 $('.nav-links')?.addEventListener('pointerleave', () => { ind.style.opacity = '0'; });
 setTimeout(() => document.documentElement.classList.add('settled'), 2400);
 let lastY = 0;
+const navSections = $$('[data-nav]');
+const navLinks = $$('.nav-links a');
+const navDots = $$('.nav-dots i');
+const cta = $('.nav-cta');
+const CTA = { customer: ['Send a parcel', '/customer/'], rider: ['Apply to ride', '/rider/'] };
+let ctaKind = 'customer';
+function setCta(kind) {
+  if (kind === ctaKind) return;
+  ctaKind = kind;
+  const [label, href] = CTA[kind];
+  cta.href = href;
+  const inner = cta.querySelector('.roll > span');
+  inner.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-60%)', opacity: 0 }], { duration: 180, easing: 'ease-in' }).onfinish = () => {
+    inner.textContent = label; inner.dataset.t = label;
+    inner.animate([{ transform: 'translateY(60%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+  };
+  nav.dataset.cta = kind;
+}
 function navOnScroll(y) {
   nav.classList.toggle('lifted', y > 30);
-  if (Math.abs(y - lastY) > 6) { nav.classList.toggle('away', y > lastY && y > innerHeight * 0.6); lastY = y; }
+  const probe = 70;
+  const sec = navSections.find((s) => { const r = s.getBoundingClientRect(); return r.top <= probe && r.bottom > probe; });
+  const state = sec ? sec.dataset.nav : 'links';
+  if (nav.dataset.state !== state) nav.dataset.state = state;
+  navLinks.forEach((a) => a.classList.toggle('on', !!sec && a.getAttribute('href') === '#' + sec.id));
+  setCta(sec && sec.dataset.cta === 'rider' ? 'rider' : 'customer');
 }
 
 /* hero floats follow the pointer, each at its own depth */
@@ -118,7 +141,8 @@ if (read) {
 const io = new IntersectionObserver((es) => es.forEach((e) => {
   if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
 }), { rootMargin: '0px 0px -12% 0px' });
-$$('.up, .masked:not(.h1), .foot').forEach((el) => io.observe(el));
+$$('.areas li').forEach((li, i) => li.style.setProperty('--i', i));
+$$('.up, .masked:not(.h1), .foot, .areas').forEach((el) => io.observe(el));
 
 /* live apps load when the reader gets close */
 const tryIO = new IntersectionObserver((es) => {
@@ -210,9 +234,12 @@ function frame() {
         const d = (cr.left + cr.width / 2 - vw / 2) / vw;
         c.style.transform = `translateY(${d * d * 140}px) rotate(${d * 7}deg)`;
         c.style.opacity = String(clamp(1.25 - Math.abs(d) * 0.9, 0.35, 1));
+        c.style.filter = `blur(${clamp(Math.abs(d) - 0.28, 0, 1) * 7}px)`;
+        c.classList.toggle('act', Math.abs(d) < 0.3);
       });
       const active = Math.round(p * (dots.length - 1));
       dots.forEach((d, i) => d.classList.toggle('on', i === active));
+      navDots.forEach((d, i) => d.classList.toggle('on', i === active));
       if (mapTile) {
         const mr = mapTile.getBoundingClientRect();
         const t = clamp((vw * 0.95 - mr.left) / (vw * 0.5));
@@ -245,3 +272,39 @@ if (lenis) lenis.on('scroll', onScroll); else addEventListener('scroll', onScrol
 addEventListener('resize', onScroll);
 wide.addEventListener('change', () => { reset(); onScroll(); });
 frame();
+
+
+/* ------------------------------------------------------------------ cursor */
+if (!calm && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const cur = document.createElement('div'); cur.className = 'cur'; document.body.appendChild(cur);
+  document.documentElement.classList.add('has-cur');
+  let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, w = 12, h = 12, cw = 12, ch = 12, r = 99, target = null;
+  addEventListener('pointermove', (e) => {
+    x = e.clientX; y = e.clientY; cur.classList.add('on');
+    const t = e.target.closest?.('[data-cursor]');
+    target = t || null;
+    cur.classList.toggle('stick', !!target);
+    const dark = e.target.closest?.('.dark, .tile-rider, .fl4');
+    cur.classList.toggle('light', !!dark);
+  }, { passive: true });
+  document.addEventListener('mouseleave', () => cur.classList.remove('on'));
+  addEventListener('blur', () => cur.classList.remove('on'));
+  (function loop() {
+    let tx = x, ty = y, tw = 12, th = 12, tr = 99;
+    if (target && target.isConnected) {
+      const b = target.getBoundingClientRect();
+      const pad = 6;
+      tw = b.width + pad * 2; th = b.height + pad * 2;
+      tx = b.left + b.width / 2 + (x - (b.left + b.width / 2)) * 0.12;
+      ty = b.top + b.height / 2 + (y - (b.top + b.height / 2)) * 0.12;
+      tr = Math.min(parseFloat(getComputedStyle(target).borderRadius) || 12, th / 2) + pad;
+      target.style.translate = `${(x - (b.left + b.width / 2)) * 0.1}px ${(y - (b.top + b.height / 2)) * 0.1}px`;
+    }
+    $$('[data-cursor]').forEach((el) => { if (el !== target && el.style.translate) el.style.translate = ''; });
+    const k = target ? 0.22 : 0.28;
+    cx += (tx - cx) * k; cy += (ty - cy) * k; cw += (tw - cw) * 0.2; ch += (th - ch) * 0.2; r += (tr - r) * 0.2;
+    cur.style.width = cw + 'px'; cur.style.height = ch + 'px'; cur.style.borderRadius = r + 'px';
+    cur.style.transform = `translate3d(${cx - cw / 2}px, ${cy - ch / 2}px, 0)`;
+    requestAnimationFrame(loop);
+  })();
+}
