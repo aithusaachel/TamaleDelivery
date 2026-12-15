@@ -1,0 +1,162 @@
+/* Tamale Map UI: warm paper map, crisp floating panels, one accent colour. */
+:root {
+  --ink: #1D2028; --ink-2: #5D6270; --ink-3: #8F93A0;
+  --paper: #F5F2EC; --line: rgba(29, 32, 40, 0.08);
+  --panel: rgba(255, 255, 255, 0.94);
+  --accent: #2F6BF0;
+  --r: 16px;
+  --shadow: 0 1px 2px rgba(20, 22, 30, 0.06), 0 6px 24px rgba(20, 22, 30, 0.10);
+  --shadow-lg: 0 2px 6px rgba(20, 22, 30, 0.06), 0 18px 48px rgba(20, 22, 30, 0.16);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); font: 14px/1.4 var(--font); color: var(--ink);
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+svg { display: block; }
+[hidden] { display: none !important; }
+
+#map { position: fixed; inset: 0; }
+/* the map fades in once its style is ready instead of flashing blank */
+#map .maplibregl-canvas { opacity: 0; transition: opacity 0.45s ease; }
+body.ready #map .maplibregl-canvas { opacity: 1; }
+
+/* floating panels. Blur is limited to the small controls: a large blurred panel over a moving map costs frames. */
+.panel { background: var(--panel); box-shadow: var(--shadow); }
+
+/* ---------------------------------------------------------------- side column */
+.side { position: fixed; top: 14px; left: 14px; width: 380px; max-height: calc(100% - 28px);
+  display: flex; flex-direction: column; gap: 10px; z-index: 3; pointer-events: none; }
+.side > * { pointer-events: auto; }
+
+.search { display: flex; align-items: center; gap: 4px; height: 50px; padding: 0 8px 0 16px; border-radius: var(--r);
+  background: #fff; box-shadow: var(--shadow); transition: box-shadow 0.2s var(--ease); }
+.search:focus-within { box-shadow: var(--shadow-lg), 0 0 0 2px rgba(47, 107, 240, 0.35); }
+.search .ico { width: 19px; height: 19px; fill: none; stroke: var(--ink-2); stroke-width: 2.2; stroke-linecap: round; flex: none; }
+.search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; padding: 0 6px;
+  font: 500 15.5px var(--font); color: var(--ink); letter-spacing: -0.01em; }
+.search input::placeholder { color: var(--ink-3); font-weight: 400; }
+.search input::-webkit-search-cancel-button { display: none; }
+.icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; transition: background 0.15s; }
+.icon:hover { background: rgba(29, 32, 40, 0.06); }
+.icon svg { width: 17px; height: 17px; fill: none; stroke: var(--ink-2); stroke-width: 2.2; stroke-linecap: round; }
+
+/* category chips: horizontal scroller with a soft fade at the edge */
+.chips { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin: 0 -2px;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent); }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px 0 5px; border-radius: 999px;
+  background: #fff; box-shadow: 0 1px 2px rgba(20, 22, 30, 0.08), 0 3px 10px rgba(20, 22, 30, 0.07);
+  font-weight: 600; font-size: 13px; letter-spacing: -0.005em;
+  transition: transform 0.18s var(--ease), background 0.18s, color 0.18s, box-shadow 0.18s; }
+.chips button .badge { width: 26px; height: 26px; }
+.chips button:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgba(20, 22, 30, 0.08), 0 6px 16px rgba(20, 22, 30, 0.10); }
+.chips button:active { transform: scale(0.96); }
+.chips button.on { background: var(--c); color: #fff; }
+.chips button.on .badge { background: rgba(255, 255, 255, 0.24) !important; }
+
+/* category badge: coloured disc with a white glyph (the same glyphs as the map pins) */
+.badge { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.badge.lg { width: 46px; height: 46px; box-shadow: 0 4px 14px rgba(20, 22, 30, 0.16); }
+.badge .g { width: 58%; height: 58%; fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
+.badge .g .f { fill: #fff; stroke: none; }
+
+/* ---------------------------------------------------------------- sheet: results and details */
+.sheet { border-radius: var(--r); background: #fff; box-shadow: var(--shadow-lg); overflow: auto; overscroll-behavior: contain; min-height: 0;
+  opacity: 0; transform: translateY(-6px) scale(0.985); transform-origin: top center;
+  transition: opacity 0.22s var(--ease), transform 0.28s var(--ease); }
+.sheet.open { opacity: 1; transform: none; }
+.sh { margin: 0; padding: 16px 18px 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+.empty { margin: 0; padding: 22px 20px; color: var(--ink-2); text-align: center; }
+
+.results { list-style: none; margin: 0; padding: 6px; }
+.results button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 12px; text-align: left; transition: background 0.12s; }
+.results button:hover, .results button:focus-visible { background: rgba(29, 32, 40, 0.05); outline: 0; }
+.results .t { min-width: 0; display: flex; flex-direction: column; }
+.results b { font-weight: 600; font-size: 14.5px; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.results small { color: var(--ink-3); font-size: 12.5px; }
+
+.card { padding: 18px 18px 16px; }
+.card .hd { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+.card .hd > div { min-width: 0; }
+.tag { display: block; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+.card h2 { margin: 2px 0 0; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+.card h2.mono { font: 600 17px/1.3 var(--mono); letter-spacing: -0.01em; }
+.muted { color: var(--ink-2); margin: 8px 0 0; }
+.card table { width: 100%; border-collapse: collapse; margin: 12px 0 2px; font-size: 13.5px; }
+.card th, .card td { padding: 8px 0; border-top: 1px solid var(--line); vertical-align: top; text-align: left; }
+.card th { width: 40%; color: var(--ink-3); font-weight: 500; }
+.card td { font-weight: 500; overflow-wrap: anywhere; }
+.coord { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 6px 6px 12px; border-radius: 12px; background: rgba(29, 32, 40, 0.045); }
+.coord code { flex: 1; font: 500 13px var(--mono); }
+.copy { height: 30px; padding: 0 12px; border-radius: 9px; background: var(--ink); color: #fff; font-weight: 600; font-size: 12.5px; transition: transform 0.12s; }
+.copy:active { transform: scale(0.95); }
+.osm { display: inline-block; margin-top: 12px; color: var(--accent); font-weight: 600; font-size: 13px; text-decoration: none; }
+.osm:hover { text-decoration: underline; }
+
+/* ---------------------------------------------------------------- right-hand controls */
+.ctrls { position: fixed; top: 14px; right: 14px; z-index: 3; display: flex; flex-direction: column; gap: 8px; }
+.ctrl { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: #fff; box-shadow: var(--shadow);
+  transition: transform 0.15s var(--ease), background 0.18s, color 0.18s; }
+.ctrl:hover { transform: translateY(-1px); }
+.ctrl:active { transform: scale(0.94); }
+.ctrl svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ctrl.txt { font-weight: 800; font-size: 13.5px; letter-spacing: 0.02em; }
+.ctrl.on { background: var(--ink); color: #fff; }
+#needle .red { fill: #E5484D; stroke: none; }
+#needle .fill { fill: var(--ink-3); stroke: none; }
+
+.layers { position: fixed; top: 14px; right: 68px; z-index: 4; width: 230px; padding: 14px 14px 8px; border-radius: var(--r);
+  background: #fff; box-shadow: var(--shadow-lg); animation: pop 0.2s var(--ease); }
+.layers b { display: block; margin-bottom: 4px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+.layers label { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-weight: 500; cursor: pointer; }
+/* checkboxes drawn as switches */
+.layers input { appearance: none; -webkit-appearance: none; width: 34px; height: 20px; border-radius: 99px; background: #D5D6DC; position: relative;
+  margin: 0 0 0 auto; flex: none; cursor: pointer; transition: background 0.2s; order: 2; }
+.layers input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); transition: transform 0.2s var(--ease); }
+.layers input:checked { background: var(--accent); }
+.layers input:checked::after { transform: translateX(14px); }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+
+/* ---------------------------------------------------------------- markers */
+.pin { width: 30px; height: 40px; --c: var(--accent); }
+.pin::before { content: ''; position: absolute; left: 3px; top: 2px; width: 24px; height: 24px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  background: var(--c); border: 3px solid #fff; box-shadow: 0 4px 12px rgba(20, 22, 30, 0.3); }
+.pin::after { content: ''; position: absolute; left: 11px; bottom: 0; width: 8px; height: 4px; border-radius: 50%; background: rgba(20, 22, 30, 0.25); }
+.pin.drop::before { animation: drop 0.42s var(--ease); }
+@keyframes drop { 0% { transform: translateY(-22px) rotate(-45deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: rotate(-45deg); } }
+.me { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 3px solid #fff; animation: pulse 2s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(47, 107, 240, 0.45); } 70% { box-shadow: 0 0 0 18px rgba(47, 107, 240, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 107, 240, 0); } }
+
+/* ---------------------------------------------------------------- readouts */
+.coords { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 2; padding: 6px 12px; border-radius: 99px;
+  background: rgba(29, 32, 40, 0.8); color: #fff; font: 500 12px var(--mono); pointer-events: none; }
+.toast { position: fixed; left: 50%; bottom: 56px; z-index: 6; transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  padding: 11px 16px; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 600; box-shadow: var(--shadow-lg);
+  transition: opacity 0.2s, transform 0.25s var(--ease); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* MapLibre's own controls, restyled to match */
+.maplibregl-ctrl-scale { border: 0 !important; border-bottom: 2px solid var(--ink-2) !important; background: rgba(255, 255, 255, 0.75) !important;
+  color: var(--ink-2) !important; font: 600 10.5px var(--font) !important; padding: 1px 6px !important; border-radius: 4px 4px 0 0; }
+.maplibregl-ctrl-attrib { font: 11px var(--font) !important; }
+.maplibregl-ctrl-attrib a { color: var(--ink-2) !important; }
+
+/* ---------------------------------------------------------------- phones: results become a bottom sheet */
+@media (max-width: 640px) {
+  .side { top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px; width: auto; max-height: none; }
+  .search { height: 48px; margin-right: 56px; }
+  .chips { margin-right: 54px; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 58vh; border-radius: 22px 22px 0 0;
+    padding-bottom: env(safe-area-inset-bottom); transform: translateY(24px); transform-origin: bottom center; }
+  .sheet::before { content: ''; display: block; width: 40px; height: 5px; border-radius: 99px; background: rgba(29, 32, 40, 0.16); margin: 9px auto 0; }
+  .sheet.open { transform: none; }
+  .ctrls { top: max(10px, env(safe-area-inset-top)); right: 10px; }
+  .ctrl { width: 46px; height: 46px; }
+  .layers { right: 10px; top: auto; bottom: 20px; width: calc(100% - 20px); }
+  .coords, .maplibregl-ctrl-bottom-left { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

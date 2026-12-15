@@ -1,19 +1,27 @@
 {
   "name": "tamale-admin",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "assets": "node ../../scripts/admin-assets.mjs",
+    "predev": "npm run assets",
+    "dev": "next dev -p 3100",
+    "prebuild": "npm run assets",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "start": "next start -p 3100",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.45.0",
-    "lucide-react": "^0.453.0",
+    "maplibre-gl": "4.7.1",
     "next": "^14.2.15",
+    "pmtiles": "^3.2.1",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",

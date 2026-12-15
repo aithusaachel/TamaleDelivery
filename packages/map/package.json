@@ -1,0 +1,14 @@
+{
+  "name": "@tamale/map",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Detailed OpenStreetMap base map of Tamale (vector tiles, style, search index, 2D/3D viewer)",
+  "type": "module",
+  "scripts": {
+    "download": "curl -L -o data/ghana.osm.pbf https://download.geofabrik.de/africa/ghana-latest.osm.pbf && curl -L -o data/planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar",
+    "tiles": "java -Xmx3g -jar data/planetiler.jar generate-custom --schema=pipeline/tamale.yml --osm_path=data/ghana.osm.pbf --bounds=-1.10,9.20,-0.60,9.65 --output=web/tiles/tamale.pmtiles --tmpdir=data/tmp --force",
+    "places": "node pipeline/places.mjs",
+    "build": "npm run tiles && npm run places",
+    "dev": "node serve.mjs"
+  }
+}

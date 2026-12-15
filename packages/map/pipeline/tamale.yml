@@ -1,0 +1,412 @@
+schema_name: Tamale
+schema_description: Detailed OpenStreetMap vector tiles for Tamale Metropolis and surroundings (Northern Region, Ghana)
+attribution: <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>
+version: 1.0.0
+
+args:
+  osm_path: data/ghana.osm.pbf
+  # Tamale Metro + Sagnarigu + airport + Nyankpala + Savelugu approaches
+  bounds: "-1.10,9.20,-0.60,9.65"
+  minzoom: 0
+  # z16 tiles at 4096 units ~ 0.15 m per unit around Tamale; the map over-zooms past 16 with no loss
+  maxzoom: 16
+  # accuracy: keep every vertex at the max zoom (0.03 px ~ 7 cm) and every small feature (kiosks, walls)
+  simplify_tolerance_at_max_zoom: 0.03
+  min_feature_size_at_max_zoom: 0.03
+  # below the max zoom, simplify only lightly so shapes don't visibly shift while zooming
+  simplify_tolerance: 0.08
+
+sources:
+  osm:
+    type: osm
+    local_path: '${ args.osm_path }'
+
+tag_mappings:
+  levels_int:
+    input: building:levels
+    type: integer
+  height_num:
+    input: height
+    type: double
+  min_height_num:
+    input: min_height
+    type: double
+  layer_int:
+    input: layer
+    type: integer
+
+definitions:
+  surface_attr: &surface_attr
+    key: surface
+    value:
+      paved:
+        surface: [paved, asphalt, concrete, "concrete:plates", "concrete:lanes", paving_stones, sett, cobblestone, metal, wood, chipseal]
+      unpaved:
+        surface: [unpaved, compacted, fine_gravel, gravel, pebblestone, dirt, earth, ground, grass, mud, sand, laterite, rock, clay, soil]
+      unknown: otherwise
+
+layers:
+
+  # ---------------------------------------------------------------- water
+  - id: water
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom: 6
+        include_when:
+          natural: [water, bay, spring]
+          waterway: [riverbank, dock, basin, reservoir]
+          landuse: [reservoir, basin]
+          water: __any__
+        attributes:
+          - key: kind
+            value: '${ coalesce(feature.tags.get("water"), match_value) }'
+          - key: intermittent
+            tag_value: intermittent
+            type: boolean
+          - key: name
+            tag_value: name
+          - key: name_en
+            tag_value: name:en
+
+  - id: waterway
+    features:
+      - source: osm
+        geometry: line
+        min_zoom:
+          default_value: 14
+          overrides:
+            8: { waterway: [river, canal] }
+            12: { waterway: [stream] }
+        include_when:
+          waterway: [river, stream, canal, drain, ditch, brook, tidal_channel]
+        attributes:
+          - key: kind
+            value: '${ match_value }'
+          - key: intermittent
+            tag_value: intermittent
+            type: boolean
+          - key: tunnel
+            value: '${ feature.tags.has("tunnel") && feature.tags.tunnel != "no" }'
+          - key: name
+            tag_value: name
+          - key: name_en
+            tag_value: name:en
+
+  # ------------------------------------------------- land use / land cover
+  - id: landuse
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom:
+          default_value: 12
+          overrides:
+            8: "${ feature.area('km2') > 5.0 }"
+            10: "${ feature.area('km2') > 0.5 }"
+        include_when:
+          landuse: __any__
+          natural: [wood, scrub, grassland, heath, wetland, bare_rock, sand, scree, shingle, mud, beach]
+          leisure: [park, garden, pitch, stadium, playground, sports_centre, track, golf_course, nature_reserve, recreation_ground, common, swimming_pool, fitness_station]
+          amenity: [school, university, college, kindergarten, hospital, clinic, marketplace, grave_yard, place_of_worship, parking, bus_station, fuel, prison, police, fire_station, townhall, courthouse]
+          aeroway: [aerodrome, apron, helipad]
+          military: __any__
+          tourism: [zoo, camp_site, attraction]
+          man_made: [works, wastewater_plant, water_works, reservoir_covered]
+          power: [substation, plant]
+        exclude_when:
+          landuse: [reservoir, basin]
+        attributes:
+          - key: key
+            value: '${ match_key }'
+          - key: kind
+            value: '${ match_value }'
+          - key: sport
+            tag_value: sport
+          - key: surface
+            tag_value: surface
+          - key: name
+            tag_value: name
+          - key: name_en
+            tag_value: name:en
+
+  # --------------------------------------------------------------- aeroway
+  - id: aeroway
+    features:
+      - source: osm
+        geometry: line
+        min_zoom:
+          default_value: 13
+          overrides:
+            9: { aeroway: runway }
+        include_when:
+          aeroway: [runway, taxiway, taxilane, stopway]
+        attributes:
+          - key: kind
+            value: '${ match_value }'
+          - key: ref
+            tag_value: ref
+
+  # ---------------------------------------------------------- roads & rail
+  - id: road
+    features:
+      - source: osm
+        geometry: line
+        min_zoom:
+          default_value: 14
+          overrides:
+            5: { highway: [motorway, trunk] }
+            7: { highway: [primary] }
+            9: { highway: [secondary, motorway_link, trunk_link] }
+            10: { highway: [tertiary, primary_link] }
+            12: { highway: [unclassified, residential, secondary_link, tertiary_link, living_street, pedestrian, road] }
+            13: { highway: [service, track, busway] }
+        include_when:
+          highway: __any__
+        exclude_when:
+          highway: [proposed, abandoned, platform, rest_area, services, elevator, corridor, bus_stop, street_lamp, traffic_signals, crossing, give_way, stop, turning_circle, speed_camera, milestone, emergency_access_point]
+          area: "yes"
+        attributes:
+          - key: kind
+            value: '${ match_value.replace("_link", "") }'
+          - key: link
+            value: '${ match_value.endsWith("_link") }'
+          - key: service
+            tag_value: service
+          - key: tracktype
+            tag_value: tracktype
+          - *surface_attr
+          - key: oneway
+            tag_value: oneway
+            type: direction
+          - key: bridge
+            value: '${ feature.tags.has("bridge") && feature.tags.bridge != "no" }'
+          - key: tunnel
+            value: '${ feature.tags.has("tunnel") && feature.tags.tunnel != "no" }'
+          - key: layer
+            tag_value: layer_int
+          - key: ref
+            tag_value: ref
+          - key: lanes
+            tag_value: lanes
+            type: integer
+          - key: construction
+            tag_value: construction
+          - key: name
+            tag_value: name
+          - key: name_en
+            tag_value: name:en
+      - source: osm
+        geometry: line
+        min_zoom: 9
+        include_when:
+          railway: [rail, light_rail, narrow_gauge, disused, abandoned, construction]
+        attributes:
+          - key: kind
+            value: railway
+          - key: railway
+            value: '${ match_value }'
+          - key: name
+            tag_value: name
+          - key: name_en
+            tag_value: name:en
+
+  # pedestrian squares / road areas (e.g. lorry park forecourts)
+  - id: road_area
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom: 14
+        include_when:
+          __all__:
+            - highway: [pedestrian, service, footway, residential, unclassified, platform]
+            - area: "yes"
+          area:highway: __any__
+        attributes:
+          - key: kind
+            value: '${ coalesce(feature.tags.get("area:highway"), feature.tags.get("highway")) }'
+
+  # ------------------------------------------------- walls, fences, hedges
+  - id: barrier
+    features:
+      - source: osm
+        geometry: line
+        min_zoom: 15
+        include_when:
+          barrier: [wall, fence, hedge, retaining_wall, city_wall, gate, guard_rail, kerb, cable_barrier, jersey_barrier]
+        attributes:
+          - key: kind
+            value: '${ match_value }'
+
+  # ---------------------------------------------- power & other structures
+  - id: structure
+    features:
+      - source: osm
+        geometry: line
+        min_zoom: 13
+        include_when:
+          power: [line, minor_line, cable]
+          man_made: [pipeline, embankment, dyke, pier, breakwater]
+          natural: [cliff, ridge]
+        attributes:
+          - key: key
+            value: '${ match_key }'
+          - key: kind
+            value: '${ match_value }'
+
+  # ---------------------------------------------------------- buildings
+  - id: building
+    features:
+      - source: osm
+        geometry: polygon
+        min_zoom: 13
+        min_size: 2
+        include_when:
+          building: __any__
+          building:part: __any__
+        exclude_when:
+          building: ["no", "none"]
+        attributes:
+          - key: kind
+            value: '${ coalesce(feature.tags.get("building"), feature.tags.get("building:part")) }'
+          - key: part
+            value: '${ match_key == "building:part" }'
+          - key: height
+            tag_value: height_num
+          - key: min_height
+            tag_value: min_height_num
+          - key: levels
+            tag_value: levels_int
+          - key: roof
+            tag_value: roof:shape
+          - key: material
+            tag_value: building:material
+          - key: housenumber
+            tag_value: addr:housenumber
+            min_zoom: 15
+          - key: name
+            tag_value: name
+            min_zoom: 14
+
+  # ------------------------------------------------ points of interest
+  - id: poi
+    features:
+      - &poi
+        source: osm
+        geometry: point
+        min_zoom:
+          default_value: 15
+          overrides:
+            11: { aeroway: [aerodrome, terminal], amenity: [hospital, university] }
+            12: { amenity: [marketplace, bus_station, college], railway: station, tourism: [attraction, museum], leisure: stadium }
+            13: { amenity: [school, police, fire_station, townhall, courthouse, place_of_worship, fuel, bank, clinic], tourism: [hotel], shop: [mall, supermarket] }
+            14: { amenity: [restaurant, pharmacy, post_office, cinema, theatre, library, community_centre, bar, kindergarten, doctors], tourism: [guest_house, hostel, motel], leisure: [park, sports_centre, pitch] }
+        include_when:
+          amenity: __any__
+          shop: __any__
+          tourism: __any__
+          leisure: [park, garden, stadium, sports_centre, pitch, playground, swimming_pool, fitness_centre, golf_course, nature_reserve, water_park]
+          office: __any__
+          craft: __any__
+          healthcare: __any__
+          historic: __any__
+          emergency: [ambulance_station, fire_hydrant, assembly_point]
+          aeroway: [aerodrome, terminal, gate, helipad]
+          railway: [station, halt]
+          public_transport: [station, stop_position, platform]
+          highway: [bus_stop, traffic_signals]
+          man_made: [water_tower, tower, mast, communications_tower, water_well, storage_tank, silo, monument]
+          power: [tower, substation, generator, plant]
+          sport: __any__
+        exclude_when:
+          amenity: [bench, waste_basket, vending_machine, parking_space, bicycle_parking, grit_bin, clock, hunting_stand]
+        attributes:
+          - key: key
+            value: '${ match_key }'
+          - key: kind
+            value: '${ match_value }'
+          - key: religion
+            tag_value: religion
+          - key: denomination
+            tag_value: denomination
+          - key: cuisine
+            tag_value: cuisine
+          - key: sport
+            tag_value: sport
+          - key: brand
+            tag_value: brand
+          - key: operator
+            tag_value: operator
+          - key: phone
+            coalesce: [{ tag_value: phone }, { tag_value: "contact:phone" }]
+          - key: opening_hours
+            tag_value: opening_hours
+          - key: street
+            tag_value: addr:street
+          - key: housenumber
+            tag_value: addr:housenumber
+          - key: osm_id
+            value: '${ feature.osm_type + "/" + string(feature.id) }'
+          - key: name
+            tag_value: name
+          - key: name_en
+            tag_value: name:en
+      - <<: *poi
+        geometry: polygon_point_on_surface
+
+  # ----------------------------------------------------- house numbers
+  - id: address
+    features:
+      - source: osm
+        geometry: point
+        min_zoom: 15
+        include_when:
+          __all__:
+            - addr:housenumber: __any__
+            - __not__:
+                amenity: __any__
+                shop: __any__
+                tourism: __any__
+                office: __any__
+                building: __any__
+        attributes:
+          - key: housenumber
+            tag_value: addr:housenumber
+          - key: street
+            tag_value: addr:street
+
+  # ----------------------------------------------- place names (towns, areas)
+  - id: place
+    features:
+      - source: osm
+        geometry: point
+        min_zoom:
+          default_value: 14
+          overrides:
+            3: { place: city }
+            7: { place: town }
+            10: { place: [village, suburb] }
+            12: { place: [quarter, neighbourhood, hamlet] }
+        include_when:
+          place: [city, town, village, suburb, quarter, neighbourhood, hamlet, locality, isolated_dwelling, farm, square]
+        attributes:
+          - key: kind
+            value: '${ match_value }'
+          - key: population
+            tag_value: population
+            type: integer
+          - key: name
+            tag_value: name
+          - key: name_en
+            tag_value: name:en
+      - source: osm
+        geometry: polygon_point_on_surface
+        min_zoom: 12
+        include_when:
+          place: [suburb, quarter, neighbourhood, hamlet, village, locality, square]
+        attributes:
+          - key: kind
+            value: '${ match_value }'
+          - key: name
+            tag_value: name
+          - key: name_en
+            tag_value: name:en

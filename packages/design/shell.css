@@ -1,0 +1,104 @@
+/* App shell: full screen on phones, a device frame on desktop so screens are designed at true phone size. */
+html, body { overflow: hidden; }
+body.framed { display: grid; place-items: center; min-height: 100%; background: #E7E2D8; }
+body.framed::before { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: 0.5;
+  background: radial-gradient(1200px 600px at 20% 0%, rgba(255, 255, 255, 0.8), transparent 60%), radial-gradient(900px 500px at 100% 100%, rgba(58, 53, 224, 0.07), transparent 60%); }
+
+.device { position: relative; width: 100%; height: 100%; }
+body.framed .device {
+  position: fixed; left: 50%; top: 50%; width: 402px; height: 874px; transform: translate(-50%, -50%) scale(var(--fit, 1)); transform-origin: center; border-radius: 56px; padding: 11px; background: #0B0A08;
+  box-shadow: 0 0 0 1.5px #2C2A25, 0 0 0 3px #0B0A08, 0 40px 100px rgba(30, 20, 0, 0.28), 0 10px 30px rgba(30, 20, 0, 0.18);
+}
+body.framed .device::before { /* side buttons */ content: ''; position: absolute; right: -4px; top: 180px; width: 4px; height: 90px; border-radius: 0 3px 3px 0; background: #1E1C18; }
+.app { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--paper); isolation: isolate; }
+body.framed .app { border-radius: 46px; --safe-top: 54px; --safe-bottom: 20px; }
+
+/* status bar inside the frame */
+.statusbar { position: absolute; top: 0; left: 0; right: 0; height: 54px; z-index: 80; display: none; align-items: center; justify-content: space-between; padding: 4px 34px 0 40px;
+  font: 650 16px/1 var(--text); letter-spacing: -0.01em; pointer-events: none; color: var(--sb, var(--ink)); transition: color var(--t-base); }
+body.framed .statusbar { display: flex; }
+.statusbar .island { position: absolute; left: 50%; top: 11px; width: 124px; height: 36px; border-radius: 20px; background: #000; transform: translateX(-50%); }
+.statusbar .sys { display: flex; align-items: center; gap: 6px; }
+.statusbar .bat { width: 26px; height: 13px; border-radius: 4px; border: 1.5px solid currentColor; opacity: 0.9; position: relative; padding: 1.5px; }
+.statusbar .bat::before { content: ''; display: block; width: 70%; height: 100%; border-radius: 1.5px; background: currentColor; }
+.statusbar .bat::after { content: ''; position: absolute; right: -4px; top: 3px; width: 2px; height: 5px; border-radius: 0 1px 1px 0; background: currentColor; opacity: 0.6; }
+.homebar { position: absolute; left: 50%; bottom: 8px; width: 136px; height: 5px; border-radius: 3px; background: var(--hb, var(--ink)); transform: translateX(-50%); z-index: 80; display: none; opacity: 0.9; pointer-events: none; }
+body.framed .homebar { display: block; }
+
+/* screens: a stack, animated like a native navigation controller */
+.screen { position: absolute; inset: 0; overflow: hidden; background: var(--paper); will-change: transform; }
+.screen.scrolly { overflow-y: auto; scrollbar-width: none; }
+.screen.scrolly::-webkit-scrollbar { display: none; }
+.screen.push-in { animation: push-in var(--t-scene) var(--inout) both; }
+.screen.push-out { animation: push-out var(--t-scene) var(--inout) both; }
+.screen.pop-in { animation: pop-in var(--t-scene) var(--inout) both; }
+.screen.pop-out { animation: pop-out var(--t-scene) var(--inout) both; z-index: 2; }
+.screen.rise-in { animation: rise-in var(--t-scene) var(--spring-soft) both; z-index: 2; }
+.screen.sink-out { animation: sink-out var(--t-slow) var(--inout) both; z-index: 2; }
+.screen.fade-in { animation: fade-in var(--t-slow) var(--out) both; }
+.screen.fade-out { animation: fade-out var(--t-slow) var(--out) both; }
+@keyframes push-in { from { transform: translateX(100%); box-shadow: -20px 0 50px rgba(0,0,0,.08); } to { transform: none; } }
+@keyframes push-out { to { transform: translateX(-26%); filter: brightness(0.94); } }
+@keyframes pop-in { from { transform: translateX(-26%); filter: brightness(0.94); } to { transform: none; } }
+@keyframes pop-out { to { transform: translateX(100%); } }
+@keyframes rise-in { from { transform: translateY(100%); border-radius: 40px 40px 0 0; } to { transform: none; } }
+@keyframes sink-out { to { transform: translateY(100%); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* screen chrome */
+.topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; gap: 10px; padding: calc(var(--safe-top) + 6px) 16px 8px; pointer-events: none; }
+.topbar > * { pointer-events: auto; }
+.topbar .grow { flex: 1; }
+.pad-top { padding-top: calc(var(--safe-top) + 64px); }
+.wrap { padding-left: var(--gutter); padding-right: var(--gutter); }
+.pad-bottom { padding-bottom: calc(var(--safe-bottom) + 110px); }
+.stack-sm > * + * { margin-top: 10px; } .stack > * + * { margin-top: 16px; } .stack-lg > * + * { margin-top: 26px; }
+.footer { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; padding: 14px var(--gutter) calc(var(--safe-bottom) + 14px);
+  background: linear-gradient(to top, var(--paper) 72%, rgba(245, 242, 236, 0)); }
+
+/* one shared map lives under every screen; map screens are see-through */
+.mapstage { position: absolute; inset: 0; z-index: 0; background: var(--paper); }
+.mapstage .maplibregl-ctrl-attrib { font: 10px var(--text); background: rgba(255, 255, 255, 0.6) !important; }
+.screen.on-map { background: transparent; pointer-events: none; }
+.screen.on-map > * { pointer-events: auto; }
+/* map fills a screen or part of it */
+.mapbox { position: absolute; inset: 0; background: var(--paper); }
+.mapbox .maplibregl-ctrl-attrib { font: 10px var(--text); background: rgba(255, 255, 255, 0.6) !important; }
+.mapbox .maplibregl-ctrl-bottom-right { bottom: var(--map-bottom, 0); transition: bottom var(--t-slow) var(--out); }
+.mapbox canvas { outline: none; }
+
+/* ---------------------------------------------------------------- wide windows: map full screen, app in a floating column */
+body.wide .app { --safe-top: 0px; --safe-bottom: 0px; }
+body.wide .screen { inset: 16px auto 16px 16px; width: var(--col); border-radius: 30px;
+  box-shadow: 0 0 0 1px rgba(20, 19, 15, 0.06), 0 24px 70px rgba(30, 20, 0, 0.16), 0 6px 18px rgba(30, 20, 0, 0.08); }
+body.wide .screen.on-map { box-shadow: none; border-radius: 30px; overflow: hidden; }
+body.wide .screen.on-map .topbar { padding-top: 0; padding-left: 0; padding-right: 0; }
+body.wide .screen.on-map .panel,
+body.wide .screen.on-map .sheet-fixed { border-radius: 30px; bottom: 0; max-height: 100%;
+  box-shadow: 0 0 0 1px rgba(20, 19, 15, 0.06), 0 24px 70px rgba(30, 20, 0, 0.16), 0 6px 18px rgba(30, 20, 0, 0.08); }
+body.wide .screen.on-map .card-bottom { left: 0; right: 0; bottom: 0; }
+body.wide .screen.on-map .search { left: 0; right: 0; top: 0; }
+body.wide .screen .sheet { border-radius: 30px; }
+body.wide .screen .scrim { border-radius: 30px; }
+body.wide .toast { left: calc(16px + var(--col) / 2); }
+body.wide .dock { left: calc(16px + var(--col) / 2); bottom: 32px; }
+body.wide .mapstage .maplibregl-ctrl-bottom-right { right: 8px; bottom: 8px; }
+/* in a column, screens slide a short way and fade instead of crossing the whole map */
+body.wide .screen.push-in { animation-name: w-in; }
+body.wide .screen.push-out { animation-name: w-out-left; }
+body.wide .screen.pop-in { animation-name: w-in-left; }
+body.wide .screen.pop-out { animation-name: w-out; }
+body.wide .screen.rise-in { animation-name: w-rise; }
+body.wide .screen.sink-out { animation-name: w-sink; }
+@keyframes w-in { from { transform: translateX(28px); opacity: 0; } }
+@keyframes w-out { to { transform: translateX(28px); opacity: 0; } }
+@keyframes w-in-left { from { transform: translateX(-16px); opacity: 0; } }
+@keyframes w-out-left { to { transform: translateX(-16px); opacity: 0; } }
+@keyframes w-rise { from { transform: translateY(40px) scale(0.98); opacity: 0; } }
+@keyframes w-sink { to { transform: translateY(40px) scale(0.98); opacity: 0; } }
+
+/* tab switch: content settles in, the tab bar itself does not move */
+.screen.tab-in > :not(.dock):not(.topbar) { animation: tab-in 380ms var(--out) both; }
+.screen.tab-in.scrolly > * > :not(.dock) { animation: tab-in 380ms var(--out) both; }
+@keyframes tab-in { from { opacity: 0; transform: translateY(8px); } }

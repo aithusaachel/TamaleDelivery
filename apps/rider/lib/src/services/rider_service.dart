@@ -36,10 +36,7 @@ class RiderService {
       }
     }
 
-    await _client
-        .from('riders')
-        .update({'is_online': online, 'updated_at': DateTime.now().toIso8601String()})
-        .eq('profile_id', user.id);
+    await _client.rpc('rider_set_online', params: {'p_online': online});
 
     return online;
   }

@@ -45,3 +45,9 @@ dist/
 # Operating System Files
 .DS_Store
 Thumbs.db
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Vercel
+.vercel/

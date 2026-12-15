@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F2EC">
+<title>Tamale Map</title>
+<meta name="description" content="Detailed map of Tamale, Northern Region, Ghana — every road, building, market, mosque, clinic and neighbourhood from OpenStreetMap, in 2D and 3D.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="vendor/maplibre-gl.css" rel="stylesheet">
+<link href="map.css" rel="stylesheet">
+</head>
+<body>
+<div id="map" role="application" aria-label="Map of Tamale"></div>
+
+<div class="side">
+  <form class="search" id="searchForm" role="search" autocomplete="off">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    <input id="q" type="search" placeholder="Search Tamale" spellcheck="false" enterkeyhint="search" aria-label="Search for a place in Tamale">
+    <button type="button" class="icon" id="qClear" aria-label="Clear search" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </form>
+  <div class="chips" id="chips" role="list" aria-label="Show places by type"></div>
+  <section class="sheet" id="sheet" hidden aria-live="polite"></section>
+</div>
+
+<div class="ctrls">
+  <button class="ctrl" id="north" aria-label="Point the map north" title="Point north"><svg viewBox="0 0 24 24" id="needle"><path d="M12 3l3.5 9h-7z" class="red"/><path d="M12 21l-3.5-9h7z" class="fill"/></svg></button>
+  <button class="ctrl txt" id="dim" aria-label="Switch to 3D" title="Switch to 3D">3D</button>
+  <button class="ctrl" id="layersBtn" aria-label="Map layers" title="Map layers"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="M2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5"/></svg></button>
+  <button class="ctrl" id="locate" aria-label="Show my location" title="My location"><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button>
+</div>
+
+<div class="layers" id="layers" hidden>
+  <b>Show on map</b>
+  <label><input type="checkbox" data-group="poi" checked> Places &amp; labels</label>
+  <label><input type="checkbox" data-group="building" checked> Buildings</label>
+  <label><input type="checkbox" data-group="barrier" checked> Walls &amp; fences</label>
+  <label><input type="checkbox" data-group="address" checked> House numbers</label>
+  <label><input type="checkbox" data-group="structure" checked> Power lines</label>
+</div>
+
+<div class="coords" id="coords" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/pmtiles.js"></script>
+<script src="style.js"></script>
+<script src="map.js"></script>
+</body>
+</html>

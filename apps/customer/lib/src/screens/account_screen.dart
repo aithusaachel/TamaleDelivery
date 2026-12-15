@@ -134,7 +134,9 @@ class CustomerAccountScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppTheme.border),
       ),
-      child: ListTile(
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         leading: Container(
           width: 38,
@@ -155,6 +157,7 @@ class CustomerAccountScreen extends StatelessWidget {
         ),
         trailing: const Icon(Icons.chevron_right, color: AppTheme.textMuted, size: 20),
         onTap: onTap,
+        ),
       ),
     );
   }

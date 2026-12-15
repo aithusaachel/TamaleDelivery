@@ -1,0 +1,4 @@
+# downloaded inputs and build scratch (re-create with: npm run download)
+data/
+# generated tiles are large; rebuild with: npm run tiles
+web/tiles/

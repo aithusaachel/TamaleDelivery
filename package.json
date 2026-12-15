@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "test:db": "node supabase/tests/runner.js",
-    "lint": "echo \"Ready for linting\""
+    "lint": "echo \"Ready for linting\"",
+    "web": "node scripts/web-serve.mjs 5180"
   },
   "keywords": [
     "delivery",
