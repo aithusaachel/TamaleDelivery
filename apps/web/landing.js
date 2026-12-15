@@ -1,22 +1,45 @@
-/* Landing page: four quiet behaviours and nothing else.
-   1 the parcel mascot, 2 the word that changes in the hero, 3 the statement lighting up as you read,
-   4 gentle reveals, plus the hero phone drifting up and the live apps loading only when near. */
+/* Landing page motion.
+   The page glides on Lenis, and every moving part is tied to scroll position, so it moves with
+   the reader instead of playing at them:
+   - hero: the saffron field tucks in at the edges, the headline shrinks away, two phones rise through it
+   - statement: words light up as you read
+   - how it works: pinned; five cards travel sideways along a gentle arc
+   - riders: pinned; job cards, earnings and pills fly up past a giant heading
+   - headings rise out of a mask word by word; the footer parcel pops up */
 import { mascot, lookAt } from '/design/mascot.js';
 
-const $$ = (s) => [...document.querySelectorAll(s)];
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const range = (p, a, b) => clamp((p - a) / (b - a));
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wide = matchMedia('(min-width: 901px)');
 
-/* 1 · mascots */
+/* mascots */
 $$('[data-mascot]').forEach((el) => (el.innerHTML = mascot({ mood: el.dataset.mascot, size: Number(el.dataset.size) || 64 })));
-const heroIcon = document.querySelector('.hero-icon');
+const heroIcon = $('.hero-icon');
 if (heroIcon && !calm) addEventListener('pointermove', (e) => {
   const r = heroIcon.getBoundingClientRect();
   lookAt(heroIcon, (e.clientX - r.left - r.width / 2) / 60, (e.clientY - r.top - r.height / 2) / 60);
 }, { passive: true });
 
-/* 2 · the changing word */
+/* intro */
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('ready')));
+setTimeout(() => $('.h1')?.classList.add('in'), calm ? 0 : 650);
+
+/* smooth scroll */
+let lenis = null;
+if (!calm && window.Lenis) {
+  lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.95, anchors: { offset: 0 } });
+  const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf);
+}
+
+/* the changing word in the hero */
 const words = ['lunch', 'documents', 'cloth', 'phone', 'groceries', 'cake', 'keys'];
-const swap = document.querySelector('.swap-in');
+const swap = $('.swap-in');
 let wi = 0;
 if (swap && !calm) setInterval(() => {
   if (document.hidden) return;
@@ -30,39 +53,153 @@ if (swap && !calm) setInterval(() => {
   }, 420);
 }, 2200);
 
-/* 3 · statement: split into words */
-const read = document.querySelector('[data-read]');
+/* headings: each word rises out of its own mask */
+$$('.h2, .mega, .h1').forEach((h) => {
+  const lines = h.innerHTML.split(/<br\s*\/?>/i);
+  let n = 0;
+  h.innerHTML = lines.map((line) => line.trim().split(/\s+/).map((w) => `<span class="m"><span style="--i:${n++}">${w}</span></span>`).join(' ')).join('<br>');
+  h.classList.add('masked');
+});
+const style = document.createElement('style');
+style.textContent = `
+.masked .m { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em .12em; margin: 0 -.04em -.12em; }
+.masked .m > span { display: inline-block; transform: translateY(105%) rotate(4deg); transform-origin: 0 100%; transition: transform 1.1s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--i) * 55ms); }
+.masked.in .m > span { transform: none; }
+@media (prefers-reduced-motion: reduce) { .masked .m > span { transform: none; transition: none; } }`;
+document.head.appendChild(style);
+
+/* statement words */
+const read = $('[data-read]');
 const ws = [];
 if (read) {
   read.innerHTML = read.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(' ');
   ws.push(...read.querySelectorAll('.w'));
 }
 
-/* 4 · reveals */
-const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
-$$('.up').forEach((el) => io.observe(el));
+/* one-time reveals */
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { rootMargin: '0px 0px -12% 0px' });
+$$('.up, .masked:not(.h1), .foot').forEach((el) => io.observe(el));
 
 /* live apps load when the reader gets close */
 const tryIO = new IntersectionObserver((es) => {
   if (!es.some((e) => e.isIntersecting)) return;
   $$('iframe[data-src]').forEach((f) => { f.src = f.dataset.src; f.removeAttribute('data-src'); });
   tryIO.disconnect();
-}, { rootMargin: '500px 0px' });
-const tryEl = document.querySelector('.try'); if (tryEl) tryIO.observe(tryEl);
+}, { rootMargin: '600px 0px' });
+const tryEl = $('.try'); if (tryEl) tryIO.observe(tryEl);
 
-/* scroll: hero phone drifts up, statement lights word by word */
-const phone = document.querySelector('.hero-phone');
-let ticking = false;
-function onScroll() {
-  ticking = false;
-  const y = scrollY, vh = innerHeight;
-  if (phone && !calm && y < vh * 1.2) phone.style.transform = `translateY(${-y * 0.12}px)`;
+/* ------------------------------------------------------------------ scroll-linked scenes */
+const hero = $('.hero'), heroCopy = $('.hero-copy'), heroPhones = $('.hero-phones');
+const phoneEls = heroPhones ? $$('.device', heroPhones) : [];
+const how = $('.how'), cardsRow = $('.how .cards'), cardEls = $$('.how .card'), dots = $$('.dots i');
+const mapTile = $('.tile-map');
+const riders = $('.riders'), mega = $('.riders .mega'), ridersCopy = $('.riders-copy');
+const flyers = $$('.fly .f');
+const FLY = [ // speed, sideways drift, start rotation, end rotation
+  [1.00, -30, -8, 4], [1.30, 40, 10, -6], [0.78, 20, -4, 6], [1.45, -50, 6, -4], [0.66, 30, -10, 2], [1.12, -20, 8, -8],
+];
+
+/* how far through a pinned section we are: 0 when it reaches the top, 1 when it is about to leave */
+const pinned = (el) => { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
+
+function reset() {
+  [heroCopy, heroPhones, cardsRow, mega, ridersCopy, ...phoneEls, ...cardEls, ...flyers].forEach((el) => el && (el.style.cssText = el.style.cssText.replace(/(transform|opacity)[^;]*;?/g, '')));
+  hero?.style.removeProperty('--inset'); hero?.style.removeProperty('--rt');
+  mapTile?.style.setProperty('--draw', '0');
+}
+
+function frame() {
+  const vh = innerHeight, vw = innerWidth;
+
   if (read) {
     const r = read.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (vh * 0.8 - r.top) / (r.height + vh * 0.25)));
-    const lit = calm ? ws.length : Math.round(p * ws.length);
+    const p = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.3));
+    const lit = Math.round(p * ws.length);
     ws.forEach((w, i) => w.classList.toggle('on', i < lit));
   }
+
+  if (!wide.matches) return;
+
+  /* dark panels open from narrow to full width as they come up */
+  [riders, $('.faq')].forEach((el) => {
+    if (!el) return;
+    const t = easeOut(clamp(1 - el.getBoundingClientRect().top / vh));
+    el.style.setProperty('--cx', `${(1 - t) * vw * 0.07}px`);
+    el.style.setProperty('--cr', `${44 + (1 - t) * 60}px`);
+  });
+
+  /* live phones drift at two speeds */
+  $$('.live .device').forEach((d, i) => {
+    const r = d.getBoundingClientRect();
+    const c = (r.top + r.height / 2 - vh / 2) / vh;
+    d.style.transform = `translateY(${c * (i ? -70 : 40)}px) rotate(${c * (i ? 3 : -3)}deg)`;
+  });
+
+  /* hero */
+  if (hero && hero.getBoundingClientRect().bottom > 0) {
+    const p = pinned(hero);
+    const tuck = easeOut(range(p, 0, 0.18));
+    hero.style.setProperty('--inset', `${tuck * 12}px`);
+    hero.style.setProperty('--rt', `${tuck * 44}px`);
+    const out = easeInOut(range(p, 0.04, 0.42));
+    heroCopy.style.transform = `translateY(${-out * 90}px) scale(${1 - out * 0.12})`;
+    heroCopy.style.opacity = String(1 - range(p, 0.12, 0.42));
+    const phonesH = heroPhones.offsetHeight;
+    const rise = easeInOut(p);
+    const copyBottom = heroCopy.offsetTop + heroCopy.offsetHeight + 56;
+    const peek = clamp(vh - copyBottom, 110, vh * 0.36);
+    heroPhones.style.transform = `translateY(${-peek - rise * (phonesH + vh * 0.1)}px)`;
+    if (phoneEls[0]) phoneEls[0].style.transform = `translateX(${-rise * 150}px) rotate(${-rise * 7}deg)`;
+    if (phoneEls[1]) phoneEls[1].style.transform = `translateX(${170 - rise * 20}px) rotate(${8 - rise * 2}deg)`;
+  }
+
+  /* how it works */
+  if (how) {
+    const r = how.getBoundingClientRect();
+    if (r.top < vh && r.bottom > 0) {
+      const p = pinned(how);
+      const travel = cardsRow.scrollWidth - vw;
+      const v = lenis ? clamp(lenis.velocity / 40, -1, 1) : 0;
+      cardsRow.style.transform = `translate3d(${-easeInOut(p) * travel}px,0,0) skewX(${-v * 6}deg)`;
+      cardEls.forEach((c) => {
+        const cr = c.getBoundingClientRect();
+        const d = (cr.left + cr.width / 2 - vw / 2) / vw;
+        c.style.transform = `translateY(${d * d * 140}px) rotate(${d * 7}deg)`;
+        c.style.opacity = String(clamp(1.25 - Math.abs(d) * 0.9, 0.35, 1));
+      });
+      const active = Math.round(p * (dots.length - 1));
+      dots.forEach((d, i) => d.classList.toggle('on', i === active));
+      if (mapTile) {
+        const mr = mapTile.getBoundingClientRect();
+        const t = clamp((vw * 0.95 - mr.left) / (vw * 0.5));
+        mapTile.style.setProperty('--draw', String(360 * (1 - easeOut(t))));
+      }
+    }
+  }
+
+  /* riders */
+  if (riders) {
+    const r = riders.getBoundingClientRect();
+    if (r.top < vh && r.bottom > 0) {
+      const p = pinned(riders);
+      const enter = easeOut(clamp(1 - r.top / vh));
+      mega.style.transform = `scale(${0.82 + enter * 0.18 - range(p, 0.75, 1) * 0.06})`;
+      ridersCopy.style.opacity = String(1 - range(p, 0.82, 1) * 0.6);
+      flyers.forEach((f, i) => {
+        const [speed, drift, r0, r1] = FLY[i % FLY.length];
+        const q = clamp(p * speed * 1.15 - i * 0.03, 0, 1.4);
+        const y = -q * (vh + f.offsetHeight + 120);
+        f.style.transform = `translate3d(${drift * q}px, ${y}px, 0) rotate(${r0 + (r1 - r0) * q}deg)`;
+      });
+    }
+  }
 }
-addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-onScroll();
+
+let ticking = false;
+const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; frame(); }); } };
+if (lenis) lenis.on('scroll', onScroll); else addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', onScroll);
+wide.addEventListener('change', () => { reset(); onScroll(); });
+frame();

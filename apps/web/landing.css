@@ -163,3 +163,116 @@ ul { list-style: none; margin: 0; padding: 0; }
   .up { opacity: 1; transform: none; transition: none; }
   .swap-in { transition: none; }
 }
+
+/* =================================================================== motion layout
+   The page glides (Lenis). Three sections are pinned while their contents move with the scroll:
+   the hero (phones rise through it), how it works (cards slide sideways), riders (cards fly over the heading). */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* hero: tucks in at the edges as you leave the top, then phones rise through it */
+.hero { height: 240vh; padding: 0; overflow: clip; margin: 0 var(--inset, 0px); border-radius: var(--rt, 0px) var(--rt, 0px) var(--panel) var(--panel); }
+.hero-stage { position: sticky; top: 0; height: 100vh; min-height: 640px; overflow: hidden; padding: 150px 24px 0; }
+.hero-copy { will-change: transform, opacity; transform-origin: 50% 0; }
+.hero-phones { position: absolute; left: 50%; top: 100%; width: min(320px, 72vw); margin-left: calc(min(320px, 72vw) / -2); display: flex; flex-direction: column; gap: 48px; will-change: transform; }
+.hero-phones .device { box-shadow: 0 50px 90px -40px rgba(60, 30, 0, .6); }
+
+/* how it works: pinned, the cards travel sideways */
+.how { max-width: none; padding: 0; height: 320vh; }
+.how-stage { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.how .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; width: 100%; max-width: var(--wrap); margin: 0 auto 48px; padding: 0 24px; text-align: left; }
+.how .cards { display: flex; gap: 20px; width: max-content; padding: 0 max(24px, calc((100vw - var(--wrap)) / 2 + 24px)); will-change: transform; }
+.how .card { width: 380px; flex: none; }
+.dots { display: flex; gap: 6px; padding-bottom: 12px; }
+.dots i { width: 8px; height: 8px; border-radius: 999px; background: #D6CFC4; transition: width .5s var(--ease), background .3s; }
+.dots i.on { width: 28px; background: var(--ink); }
+.tile-map { background: #EEE9DF; }
+.tile-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tile-map .road { fill: none; stroke: #fff; stroke-width: 16; stroke-linecap: round; }
+.tile-map .road.thin { stroke-width: 8; }
+.tile-map .route { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 360; stroke-dashoffset: var(--draw, 360); }
+.tile-map .dot-a, .tile-map .dot-b { position: absolute; width: 22px; height: 22px; border-radius: 50%; }
+.tile-map .dot-a { left: 15%; top: 68%; background: #fff; border: 6px solid var(--ink); }
+.tile-map .dot-b { left: 82%; top: 22%; border-radius: 7px; background: var(--saffron); border: 4px solid var(--ink); }
+.tile-map .moto { display: none; }
+.tile-cash { background: #E8EFE2; }
+.note-cash { display: grid; gap: 4px; padding: 22px 26px; border-radius: 22px; background: #fff; box-shadow: 0 20px 36px -22px rgba(0,0,0,.35); transform: rotate(-4deg); text-align: left; }
+.note-cash small { font-size: 13px; font-weight: 600; color: var(--grey); }
+.note-cash b { font: 700 44px/1 var(--display); letter-spacing: -0.04em; }
+.note-cash span { font-size: 13px; color: var(--grey); }
+
+/* riders: pinned, cards fly up past a giant heading */
+.riders { display: block; height: 260vh; padding: 0; overflow: clip; }
+.riders-stage { position: sticky; top: 0; height: 100vh; min-height: 640px; display: grid; place-items: center; overflow: hidden; border-radius: inherit; }
+.riders-copy { position: relative; z-index: 2; max-width: 900px; padding: 0 24px 0; text-align: center; }
+.riders-copy .lead { margin: 26px auto 32px; }
+.mega { font: 700 clamp(54px, 8.6vw, 128px)/0.94 var(--display); letter-spacing: -0.05em; margin: 0; color: var(--cream); }
+.fly { position: absolute; inset: 0; pointer-events: none; }
+.f { position: absolute; will-change: transform; }
+.f1 { left: 6%; top: 100%; width: 230px; z-index: 3; }
+.f2 { right: 7%; top: 100%; z-index: 3; }
+.f3 { left: 24%; top: 100%; z-index: 3; }
+.f4 { right: 24%; top: 100%; z-index: 3; }
+.f5 { left: 12%; top: 100%; z-index: 1; }
+.f6 { right: 14%; top: 100%; z-index: 1; }
+.fcard { border-radius: var(--card); padding: 22px; width: 270px; display: grid; gap: 6px; box-shadow: 0 40px 70px -30px rgba(0,0,0,.7); }
+.fcard b { font: 700 40px/1 var(--display); letter-spacing: -0.04em; white-space: nowrap; }
+.fcard small { font-size: 13px; opacity: .65; }
+.offer { background: var(--saffron); color: var(--ink); }
+.ftag { justify-self: start; padding: 5px 10px; border-radius: 999px; background: var(--ink); color: var(--saffron); font-size: 12px; font-weight: 700; }
+.slide { margin-top: 10px; padding: 14px; border-radius: 999px; background: rgba(20,16,12,.12); font-size: 13px; font-weight: 600; text-align: center; }
+.earn { background: var(--cream); color: var(--ink); }
+.bars { display: flex; gap: 6px; align-items: flex-end; height: 64px; margin: 8px 0 4px; }
+.bars i { flex: 1; height: var(--h); border-radius: 6px; background: var(--ink); }
+.fpill { display: flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 999px; background: #1F8F5A; color: #fff; font-weight: 700; font-size: 16px; white-space: nowrap; box-shadow: 0 24px 40px -24px rgba(0,0,0,.7); }
+.fpill i { width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+.fpill.light { background: rgba(255,246,228,.1); color: var(--cream); font-weight: 600; }
+
+/* footer: the parcel pops up when you arrive */
+.peek { transform: translateY(70%) rotate(-8deg); transition: transform 1s cubic-bezier(.34, 1.56, .64, 1); }
+.foot.in .peek { transform: translateY(0) rotate(-8deg); }
+
+/* phones and small tablets: no pinning, everything flows */
+@media (max-width: 900px) {
+  .hero { height: auto; margin: 0; border-radius: 0 0 var(--panel) var(--panel); }
+  .hero-stage { position: relative; height: auto; min-height: 0; padding: 130px 20px 0; }
+  .hero-phones { position: relative; left: auto; top: auto; margin: 56px auto 0; height: 460px; overflow: hidden; }
+  .hero-phones .device:nth-child(2) { display: none; }
+  .how { height: auto; padding: 40px 0 100px; }
+  .how-stage { position: relative; height: auto; overflow: visible; }
+  .how .cards { flex-direction: column; width: auto; padding: 0 20px; }
+  .how .card { width: auto; }
+  .dots { display: none; }
+  .riders { height: auto; }
+  .riders-stage { position: relative; height: auto; min-height: 0; padding: 90px 0 0; display: block; }
+  .fly { position: relative; inset: auto; height: 380px; margin-top: 40px; }
+  .f { top: auto !important; }
+  .f1 { left: 50%; margin-left: -110px; width: 220px; top: 0 !important; }
+  .f2, .f3, .f5, .f6 { display: none; }
+  .f4 { right: 8%; top: 40px !important; }
+}
+@media (prefers-reduced-motion: reduce) { .peek { transition: none; } }
+
+/* ---------------------------------------------------------------- the extra notch */
+/* intro: the saffron field opens out from a small card, then the headline rises */
+.hero-stage { transition: clip-path 1.3s cubic-bezier(.76, 0, .24, 1); }
+html:not(.ready) .hero-stage { clip-path: inset(34% 30% 34% 30% round 44px); }
+html.ready .hero-stage { clip-path: inset(0 0 0 0 round 0); }
+html:not(.ready) .hero-copy > :not(.h1) { opacity: 0; transform: translateY(30px); }
+html:not(.ready) .hero-phones { opacity: 0; }
+.hero-phones { transition: opacity 1s 1s; }
+.hero-copy > :not(.h1) { transition: opacity .9s .9s, transform 1.1s .9s cubic-bezier(.16, 1, .3, 1); }
+.nav { transition: transform 1s 1.1s cubic-bezier(.16, 1, .3, 1); }
+html:not(.ready) .nav { transform: translateY(-140%); }
+
+/* statement words lift as they light */
+.read .w { display: inline-block; transform: translateY(.18em); opacity: .9; transition: color .4s, transform .6s cubic-bezier(.16, 1, .3, 1); }
+.read .w.on { transform: none; }
+
+/* dark panels open out as they arrive */
+.riders, .faq { clip-path: inset(0 var(--cx, 0px) round var(--cr, 44px)); }
+
+/* the live phones float at different speeds */
+.live .device { will-change: transform; }
+@media (prefers-reduced-motion: reduce) { html:not(.ready) .hero-stage { clip-path: none; } }

@@ -25,6 +25,7 @@
 <main id="top">
 
   <section class="hero">
+   <div class="hero-stage">
     <div class="hero-copy">
       <div class="hero-icon" data-mascot="idle" data-size="64" aria-hidden="true"></div>
       <p class="kicker">Motorbike couriers in Tamale</p>
@@ -35,9 +36,11 @@
         <a class="btn btn-line" href="/rider/">Ride with us</a>
       </div>
     </div>
-    <div class="hero-phone" aria-hidden="true">
+    <div class="hero-phones" aria-hidden="true">
       <div class="device"><img src="/img/customer-home.webp" alt="" width="468" height="806"></div>
+      <div class="device dark-device"><img src="/img/rider-welcome.webp" alt="" width="457" height="806"></div>
     </div>
+   </div>
   </section>
 
   <section class="areas">
@@ -50,12 +53,14 @@
   </section>
 
   <section class="how" id="how">
-    <div class="head center">
-      <p class="kicker">How it works</p>
-      <h2 class="h2">Three steps to the door.</h2>
+   <div class="how-stage">
+    <div class="head">
+      <div><p class="kicker">How it works</p>
+      <h2 class="h2">Five steps to the door.</h2></div>
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     </div>
     <div class="cards">
-      <article class="card up">
+      <article class="card">
         <div class="tile tile-pin">
           <div class="pin"></div>
           <div class="bubble"><small>Drop-off</small>Opposite the water tank, Kalpohin</div>
@@ -63,36 +68,58 @@
         <h3>Pin it, or describe it</h3>
         <p>Search a market, school or mosque, or tap the map. Add directions the way you'd give them to a friend.</p>
       </article>
-      <article class="card up">
+      <article class="card">
         <div class="tile tile-rider">
           <div class="eta"><b>6</b><span>min away</span></div>
           <div class="who"><span class="av">KA</span><div><b>Kofi Abdulai</b><small>Motorbike · GN 4821-22</small></div></div>
         </div>
-        <h3>The nearest rider comes</h3>
-        <p>We offer your job to the closest free rider first. You see who's coming and follow them on the map.</p>
+        <h3>The nearest rider takes it</h3>
+        <p>We offer your job to the closest free rider first. You see their name, plate and rating straight away.</p>
       </article>
-      <article class="card up">
+      <article class="card">
+        <div class="tile tile-map">
+          <svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMid slice"><path class="road" d="M-20,200 C80,190 120,120 200,120 S330,60 420,70"/><path class="road thin" d="M90,-10 L150,290"/><path class="road thin" d="M260,-10 L300,290"/><path class="route" d="M70,196 C130,180 140,122 200,120 S300,74 340,72"/></svg>
+          <span class="dot-a"></span><span class="dot-b"></span><span class="moto"></span>
+        </div>
+        <h3>Watch them come</h3>
+        <p>Follow your rider on the map, street by street, with a live time to arrival.</p>
+      </article>
+      <article class="card">
+        <div class="tile tile-cash">
+          <div class="note-cash"><small>Pay the rider</small><b>GH₵ 21.00</b><span>Cash · sender pays at pickup</span></div>
+        </div>
+        <h3>Pay in cash</h3>
+        <p>No card and no wallet. The sender pays at pickup, or the receiver pays at the door. You choose.</p>
+      </article>
+      <article class="card">
         <div class="tile tile-code">
           <small>Handover code</small>
           <div class="digits"><span>4</span><span>2</span><span>7</span><span>1</span></div>
         </div>
-        <h3>Pay cash, share the code</h3>
-        <p>Pay the rider in cash. The receiver gives a four-digit code only once the parcel is in their hands.</p>
+        <h3>Hand over with a code</h3>
+        <p>The receiver gives the rider a four-digit code only once the parcel is in their hands.</p>
       </article>
     </div>
+   </div>
   </section>
 
   <section class="panel dark riders" id="riders">
-    <div class="riders-copy up">
+   <div class="riders-stage">
+    <div class="riders-copy">
       <p class="kicker">For riders</p>
-      <h2 class="h2">Your bike.<br>Your hours.<br>Your money.</h2>
+      <h2 class="mega">Your bike.<br>Your hours.<br>Your money.</h2>
       <p class="lead">Take jobs near you, collect your fare in cash on the spot, and go home when you want. Apply from your phone in about fifteen minutes.</p>
-      <ul class="tags"><li>Keep 85% of every fare</li><li>No shifts</li><li>Short training</li><li>Cash every trip</li></ul>
       <a class="btn btn-saffron" href="/rider/">Apply to ride</a>
     </div>
-    <div class="riders-phone up" aria-hidden="true">
-      <div class="device dark-device"><img src="/img/rider-welcome.webp" alt="" width="457" height="806" loading="lazy"></div>
+    <div class="fly" aria-hidden="true">
+      <div class="f f1 device dark-device"><img src="/img/rider-welcome.webp" alt="" width="457" height="806" loading="lazy"></div>
+      <div class="f f2 fcard offer"><span class="ftag">New job · 18s</span><b>GH₵ 21.00</b><small>Melcom → Kalpohin water tank</small><span class="slide">Slide to accept</span></div>
+      <div class="f f3 fcard earn"><small>Today</small><b>GH₵ 164.50</b><div class="bars"><i style="--h:40%"></i><i style="--h:65%"></i><i style="--h:30%"></i><i style="--h:80%"></i><i style="--h:55%"></i><i style="--h:95%"></i></div><small>9 deliveries</small></div>
+      <div class="f f4 fpill"><i></i>You're online</div>
+      <div class="f f5 fpill light">Keep 85% of every fare</div>
+      <div class="f f6 fpill light">No shifts</div>
     </div>
+   </div>
   </section>
 
   <section class="try" id="try">
@@ -138,6 +165,7 @@
   </div>
 </footer>
 
+<script src="/vendor/lenis.min.js"></script>
 <script type="module" src="/landing.js"></script>
 </body>
 </html>
