@@ -2,45 +2,257 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Tamale Delivery · Preview</title>
-<style>
-  @font-face { font-family: 'Fraunces'; src: url('/design/fonts/Fraunces.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-  @font-face { font-family: 'Inter'; src: url('/design/fonts/Inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-  :root { --ink: #16110D; --paper: #F7F6F3; --saffron: #FFB21C; --indigo: #3A35E0; --muted: #6E675F; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--saffron); color: var(--ink); font: 15px/1.45 Inter, system-ui, sans-serif; letter-spacing: -0.01em; }
-  body { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; }
-  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 28px 40px 18px; flex-wrap: wrap; }
-  h1 { font: 600 clamp(34px, 4.2vw, 58px)/0.95 Fraunces, Georgia, serif; letter-spacing: -0.035em; margin: 0; }
-  .lead { max-width: 460px; margin: 10px 0 0; color: #3b3128; }
-  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: var(--ink); color: var(--paper); margin-bottom: 14px; }
-  nav a { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 99px; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 600; margin-left: 8px; }
-  nav a.soft { background: rgba(22,17,13,.1); color: var(--ink); }
-  main { display: flex; gap: 36px; justify-content: center; align-items: flex-start; padding: 6px 24px 36px; flex-wrap: wrap; }
-  figure { margin: 0; display: grid; gap: 12px; justify-items: center; }
-  figcaption { font-weight: 600; display: flex; gap: 10px; align-items: center; }
-  figcaption a { color: var(--ink); font-weight: 500; font-size: 13px; opacity: .7; }
-  .phone { width: 390px; height: min(800px, calc(100vh - 220px)); min-height: 620px; border-radius: 44px; background: var(--ink); padding: 10px; box-shadow: 0 30px 60px -20px rgba(60,30,0,.45); }
-  .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 35px; background: var(--paper); }
-  .note { text-align: center; font-size: 13px; color: #4a3e33; padding: 0 24px 28px; }
-  @media (max-width: 860px) { header { padding: 22px 20px 12px; } nav a { margin: 8px 8px 0 0; } .phone { width: min(390px, 92vw); } }
-</style>
+<meta name="theme-color" content="#FFB21C">
+<title>Tamale Delivery: anything, anywhere in Tamale</title>
+<meta name="description" content="Motorbike couriers across Tamale. Drop a pin, a rider comes in minutes, pay cash, hand over with a code.">
+<link rel="preload" href="/design/fonts/Fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/design/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/landing.css">
 </head>
-<body>
-<header>
-  <div>
-    <span class="tag">Preview build · not live yet</span>
-    <h1>Tamale Delivery</h1>
-    <p class="lead">Book a rider on one phone, take the job on the other. Both run on a shared test backend inside this browser.</p>
-  </div>
-  <nav><a href="/customer/">Open customer app</a><a class="soft" href="/rider/">Open rider app</a><a class="soft" href="/map/">The Tamale map</a></nav>
+<body class="is-loading">
+
+<!-- loader: the parcel hops while the count runs, then the saffron curtain lifts -->
+<div class="loader" aria-hidden="true">
+  <div class="loader-mascot" data-mascot="happy" data-size="120"></div>
+  <div class="loader-count"><span>0</span>%</div>
+  <div class="loader-word">Tamale Delivery</div>
+</div>
+
+<div class="cursor" aria-hidden="true"><span class="cursor-label"></span></div>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Tamale Delivery, back to top">
+    <span class="brand-mark">TD</span><span class="brand-name">Tamale Delivery</span>
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#how">How it works</a><a href="#map">The map</a><a href="#riders">Riders</a><a href="#dispatch">Dispatch</a>
+  </nav>
+  <a class="btn btn-ink nav-cta" href="#try" data-cursor="Try it">Try the preview</a>
 </header>
-<main>
-  <figure><div class="phone"><iframe src="/customer/" title="Customer app" allow="geolocation; camera"></iframe></div><figcaption>Customer <a href="/customer/" target="_blank">full screen ↗</a></figcaption></figure>
-  <figure><div class="phone"><iframe src="/rider/" title="Rider app" allow="geolocation; camera"></iframe></div><figcaption>Rider <a href="/rider/" target="_blank">full screen ↗</a></figcaption></figure>
+
+<main id="top">
+
+  <!-- 1 · hero ------------------------------------------------------------ -->
+  <section class="hero" data-tone="saffron">
+    <div class="hero-grain" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="eyebrow reveal-up">Motorbike couriers · Tamale, Northern Region</p>
+      <h1 class="hero-title" aria-label="Anything, anywhere in Tamale.">
+        <span class="line"><span class="line-in">Anything,</span></span>
+        <span class="line"><span class="line-in">anywhere in</span></span>
+        <span class="line"><span class="line-in">
+          <span class="circled">Tamale.<svg class="circle-draw" viewBox="0 0 420 150" preserveAspectRatio="none" aria-hidden="true"><path d="M30,82 C24,30 140,10 240,14 C350,18 410,50 400,88 C390,128 280,142 190,138 C90,134 18,116 26,74 C30,52 70,38 118,30"/></svg></span>
+        </span></span>
+      </h1>
+      <div class="hero-foot">
+        <p class="hero-lead reveal-up">Drop a pin. A rider comes in minutes. Pay cash at the door, and hand over with a four-digit code. Built for how Tamale actually moves.</p>
+        <div class="hero-ctas reveal-up">
+          <a class="btn btn-ink btn-lg" href="/customer/" data-cursor="Open">Send a parcel <span class="arrow">→</span></a>
+          <a class="btn btn-ghost btn-lg" href="/rider/" data-cursor="Ride">Ride with us</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- the scene: a hand-drawn route across town, a rider on it, notifications that drop in -->
+    <div class="hero-scene" aria-hidden="true">
+      <svg class="route" viewBox="0 0 600 520">
+        <path class="route-shadow" d="M70,440 C120,380 90,300 170,270 C250,240 300,300 360,250 C420,200 380,120 460,90 C500,74 530,80 548,60"/>
+        <path class="route-line" id="routePath" d="M70,440 C120,380 90,300 170,270 C250,240 300,300 360,250 C420,200 380,120 460,90 C500,74 530,80 548,60"/>
+        <g class="pin-a" transform="translate(70 440)"><circle r="16" class="pin-ring"/><circle r="7" class="pin-dot"/></g>
+        <g class="pin-b" transform="translate(548 60)"><rect x="-13" y="-13" width="26" height="26" rx="7" class="pin-sq"/></g>
+        <g class="rider" id="heroRider"><circle r="19" class="rider-bg"/><path class="rider-ic" transform="translate(-12 -12) scale(.094)" d=""/></g>
+      </svg>
+      <div class="note n1"><span class="note-ic ic-ink" data-icon="motorcycle"></span><div><b>Kofi is on the way</b><span>Choggu → Central Market · 6 min</span></div></div>
+      <div class="note n2"><span class="note-ic ic-leaf" data-icon="hand-coins"></span><div><b>Pay cash on delivery</b><span>GH₵ 21.00 · no card needed</span></div></div>
+      <div class="note n3"><span class="note-ic ic-indigo" data-icon="check-circle"></span><div><b>Delivered to Ama</b><span>Handover code matched · 4 2 7 1</span></div></div>
+      <div class="hero-mascot" data-mascot="idle" data-size="150"></div>
+    </div>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Choggu</span><i>/</i><span>Kalpohin</span><i>/</i><span>Lamashegu</span><i>/</i><span>Vittin</span><i>/</i><span>Sagnarigu</span><i>/</i><span>Kukuo</span><i>/</i><span>Gumani</span><i>/</i><span>Nyohini</span><i>/</i><span>Dabokpa</span><i>/</i><span>Kakpagyili</span><i>/</i><span>Gurugu</span><i>/</i><span>Changli</span><i>/</i><span>Zogbeli</span><i>/</i><span>Aboabo</span><i>/</i>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · manifesto: words light up as you read ---------------------------- -->
+  <section class="manifesto" data-tone="paper">
+    <p class="kicker">Why we built it</p>
+    <p class="manifesto-text" data-words>
+      Tamale runs on <span class="chip chip-saffron" data-icon="motorcycle"></span> motorbikes, directions like <q>behind the blue water tank</q>, and <span class="chip chip-leaf" data-icon="coins"></span> cash in hand. So we built a courier that speaks the same language: landmarks instead of street numbers, a rider you can watch coming, and a <span class="chip chip-indigo" data-icon="lock-key"></span> code that makes sure your parcel lands in the right hands.
+    </p>
+  </section>
+
+  <!-- 3 · how it works: sticky phone, steps scroll past -------------------- -->
+  <section class="how" id="how" data-tone="paper">
+    <div class="how-head">
+      <p class="kicker">How it works</p>
+      <h2 class="h2 split">Three steps. <br>No street address needed.</h2>
+    </div>
+    <div class="how-body">
+      <div class="how-stage">
+        <div class="phone" data-cursor="">
+          <div class="phone-notch"></div>
+          <div class="screen s1 on">
+            <div class="ui-map"><div class="ui-roads"></div><div class="ui-pin pick"></div><div class="ui-label">Melcom, Tamale</div></div>
+            <div class="ui-sheet">
+              <div class="ui-grab"></div>
+              <div class="ui-title">Where to?</div>
+              <div class="ui-field"><i class="dot"></i><div><small>Pickup</small>Melcom, Tamale</div></div>
+              <div class="ui-field"><i class="sq"></i><div><small>Drop-off</small><span class="typing">Opposite the water tank, Kalpohin</span></div></div>
+              <div class="ui-note">Landmarks welcome</div>
+            </div>
+          </div>
+          <div class="screen s2">
+            <div class="ui-map"><div class="ui-roads"></div><svg class="ui-route" viewBox="0 0 300 300" preserveAspectRatio="none"><path d="M40,250 C90,220 80,160 150,150 C220,140 210,80 260,50"/></svg><div class="ui-moto"></div></div>
+            <div class="ui-sheet">
+              <div class="ui-grab"></div>
+              <div class="ui-eta"><b>6</b><span>min away</span></div>
+              <div class="ui-rider"><span class="av">KA</span><div><b>Kofi Abdulai</b><small>Motorbike · GN 4821-22</small></div><span class="ui-star">4.9 rating</span></div>
+              <div class="ui-pills"><span>Call</span><span>Message</span></div>
+            </div>
+          </div>
+          <div class="screen s3">
+            <div class="ui-code-wrap">
+              <div class="ui-code-label">Handover code</div>
+              <div class="ui-code"><span>4</span><span>2</span><span>7</span><span>1</span></div>
+              <p>Ama gives this to Kofi when the parcel is in her hands.</p>
+              <div class="ui-paid"><span data-icon="hand-coins"></span>GH₵ 21.00 paid in cash</div>
+              <div class="ui-done" data-mascot="happy" data-size="84"></div>
+            </div>
+          </div>
+        </div>
+        <div class="how-count" aria-hidden="true"><span class="n">01</span><span class="of">/03</span></div>
+      </div>
+      <ol class="how-steps">
+        <li class="step" data-step="0">
+          <span class="step-n">01</span>
+          <h3>Drop a pin, or just describe it.</h3>
+          <p>Search a market, a school, a mosque, or tap the map. Then add the directions you would give a friend: <q>blue gate after the second speed bump.</q> Riders read every word.</p>
+        </li>
+        <li class="step" data-step="1">
+          <span class="step-n">02</span>
+          <h3>The nearest rider takes it.</h3>
+          <p>We offer your job to the closest free rider first. You see their name, plate and rating, and you watch them move toward you on the map, street by street.</p>
+        </li>
+        <li class="step" data-step="2">
+          <span class="step-n">03</span>
+          <h3>Pay cash. Hand over with a code.</h3>
+          <p>Pay the rider in cash, no card or app wallet needed. The receiver gets a four-digit code and only gives it once the parcel is in their hands. No code, no handover.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4 · numbers ---------------------------------------------------------- -->
+  <section class="numbers" data-tone="ink">
+    <div class="num"><span class="num-v" data-count="12" data-prefix="GH₵ ">GH₵ 0</span><span class="num-k">Fares from, across town on a motorbike</span></div>
+    <div class="num"><span class="num-v" data-count="85" data-suffix="%">0%</span><span class="num-k">Of every fare stays with the rider</span></div>
+    <div class="num"><span class="num-v" data-count="4">0</span><span class="num-k">Digits between your parcel and the wrong hands</span></div>
+    <div class="num"><span class="num-v" data-count="1689" data-sep>0</span><span class="num-k">Named places on our Tamale map, and growing</span></div>
+  </section>
+
+  <!-- 5 · the map ---------------------------------------------------------- -->
+  <section class="mapsec" id="map" data-tone="night">
+    <div class="map-canvas" id="landingMap" aria-label="A 3D map of Tamale"></div>
+    <div class="map-veil" aria-hidden="true"></div>
+    <div class="map-copy">
+      <p class="kicker kicker-light">The map</p>
+      <h2 class="h2 split">We mapped Tamale, <br>lane by lane.</h2>
+      <p class="map-lead">Every building, road and footpath from Kalpohin to Kukuo, with the markets, mosques, schools and clinics people actually give directions by. It's the base of everything we do.</p>
+      <a class="btn btn-light" href="/map/" data-cursor="Explore">Explore the map <span class="arrow">↗</span></a>
+    </div>
+    <ul class="map-tags" aria-hidden="true">
+      <li data-fly="-0.8389,9.4034">Central Market</li><li data-fly="-0.8525,9.4115">Kalpohin</li><li data-fly="-0.8296,9.4243">Choggu</li><li data-fly="-0.8410,9.3870">Lamashegu</li><li data-fly="-0.8205,9.4020">Vittin</li>
+    </ul>
+  </section>
+
+  <!-- 6 · riders ------------------------------------------------------------ -->
+  <section class="riders" id="riders" data-tone="laterite">
+    <div class="riders-copy">
+      <p class="kicker kicker-light">For riders</p>
+      <h2 class="mega split">Your bike.<br>Your hours.<br>Your money.</h2>
+      <ul class="perks">
+        <li><span class="perk-n">85%</span><span>of every fare is yours, collected in cash on the spot. We take our share from your wallet later.</span></li>
+        <li><span class="perk-n">0</span><span>shifts and no boss. Go online when you want, go home when you want.</span></li>
+        <li><span class="perk-n">15</span><span>minutes to apply from your phone. Ghana Card, licence and bike papers, then a short training.</span></li>
+      </ul>
+      <a class="btn btn-saffron btn-lg" href="/rider/" data-cursor="Apply">Apply to ride <span class="arrow">→</span></a>
+    </div>
+    <div class="riders-cards" aria-hidden="true">
+      <div class="rcard rc-earn">
+        <small>Today</small>
+        <div class="rc-big">GH₵ 164.50</div>
+        <div class="rc-bars"><i style="--h:40%"></i><i style="--h:65%"></i><i style="--h:30%"></i><i style="--h:80%"></i><i style="--h:55%"></i><i style="--h:95%"></i><i style="--h:70%"></i></div>
+        <div class="rc-row"><span>9 deliveries</span><span>Rated 4.9</span></div>
+      </div>
+      <div class="rcard rc-offer">
+        <div class="rc-tag">New job · 18s</div>
+        <div class="rc-fare">GH₵ 21.00</div>
+        <div class="rc-trip"><i class="dot"></i>Melcom, Tamale<br><i class="sq"></i>Kalpohin, water tank</div>
+        <div class="rc-slide"><span>Slide to accept</span><b>→</b></div>
+      </div>
+      <div class="rcard rc-online"><span class="live-dot"></span>You're online</div>
+    </div>
+  </section>
+
+  <!-- 7 · dispatch ---------------------------------------------------------- -->
+  <section class="dispatch" id="dispatch" data-tone="paper">
+    <div class="dispatch-head">
+      <p class="kicker">Dispatch</p>
+      <h2 class="h2 split">A control room <br>for the whole city.</h2>
+      <p class="dispatch-lead">Phone and WhatsApp orders, every rider on one live map, applications to review and every cedi accounted for. Every action is signed and logged.</p>
+      <a class="btn btn-ghost-ink" href="https://tamale-admin.vercel.app" data-cursor="Staff">Staff sign-in <span class="arrow">↗</span></a>
+    </div>
+    <div class="console-wrap">
+      <div class="console">
+        <aside class="c-side">
+          <div class="c-brand"><span>TD</span>Dispatch</div>
+          <div class="c-nav on">Live <b>2</b></div><div class="c-nav">Phone order</div><div class="c-nav">Orders</div><div class="c-nav">Riders <b class="soft">3</b></div><div class="c-nav">Money</div><div class="c-nav">Activity log</div>
+        </aside>
+        <div class="c-list">
+          <div class="c-h">Waiting for a rider</div>
+          <div class="c-job stuck"><b>Lamashegu → Gumani</b><span>Phone · 4 min · GH₵ 18.50</span></div>
+          <div class="c-job"><b>Choggu → Vittin</b><span>App · 1 min · GH₵ 24.00</span></div>
+          <div class="c-h">On the road</div>
+          <div class="c-job moving"><b>Melcom → Kalpohin</b><span>Kofi · picked up · GH₵ 21.00</span></div>
+          <div class="c-job moving"><b>Aboabo → Sagnarigu</b><span>Abiba · heading to pickup</span></div>
+        </div>
+        <div class="c-map">
+          <div class="c-roads"></div>
+          <span class="c-pin p1"></span><span class="c-pin p2"></span>
+          <span class="c-rider r1"></span><span class="c-rider r2"></span><span class="c-rider r3 free"></span>
+          <div class="c-stats"><span><i class="g"></i>3 riders online</span><span>14 delivered today</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · try it ------------------------------------------------------------ -->
+  <section class="try" id="try" data-tone="saffron">
+    <div class="try-head">
+      <p class="kicker">Try the preview</p>
+      <h2 class="h2 split">Book on one phone. <br>Ride on the other.</h2>
+      <p class="try-lead">Both run on a shared test backend in your browser. Sign in as Amina (024 412 3456) to send, and as Kofi to ride. Codes show on screen.</p>
+    </div>
+    <div class="phones">
+      <figure class="live-phone"><div class="lp-frame"><iframe data-src="/customer/" title="Customer app preview" loading="lazy" allow="geolocation; camera"></iframe></div><figcaption>Customer <a href="/customer/" target="_blank" rel="noopener">full screen ↗</a></figcaption></figure>
+      <figure class="live-phone"><div class="lp-frame"><iframe data-src="/rider/" title="Rider app preview" loading="lazy" allow="geolocation; camera"></iframe></div><figcaption>Rider <a href="/rider/" target="_blank" rel="noopener">full screen ↗</a></figcaption></figure>
+    </div>
+  </section>
 </main>
-<p class="note">Test accounts: customer Amina 024 412 3456 · rider Kofi or Abiba. Sign-in codes appear on screen (SMS is not connected yet).</p>
+
+<footer class="foot" data-tone="ink">
+  <div class="foot-top">
+    <p class="foot-line">Made in Tamale for Tamale.<br>Preview build, not taking real orders yet.</p>
+    <nav class="foot-links"><a href="/customer/">Customer app</a><a href="/rider/">Rider app</a><a href="/map/">Map</a><a href="https://tamale-admin.vercel.app">Staff</a></nav>
+  </div>
+  <div class="wordmark" aria-hidden="true"><span>Tamale</span><span>Delivery</span></div>
+  <div class="foot-bottom"><span>© 2026 Tamale Delivery</span><span>Northern Region, Ghana</span><a href="#top">Back to top ↑</a></div>
+</footer>
+
+<script type="module" src="/landing.js"></script>
 </body>
 </html>
